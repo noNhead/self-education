@@ -1,0 +1,269 @@
+---
+import { LOCALES, SITE_NAME } from '../config';
+import { LANGUAGE_NAMES, t } from '../i18n/ui';
+import { homeUrl, learnTrackUrl, questionsUrl, roadmapUrl, searchIndexUrl, switchLanguage } from '../lib/urls';
+import Icon from './Icon.astro';
+
+export type Section = 'themes' | 'roadmap' | 'learn' | 'questions' | undefined;
+
+interface Props {
+  lang: string;
+  active: Section;
+  /** Track whose pages the Roadmap / Learn / Questions links open. */
+  track: string;
+  learnHref?: string;
+}
+const { lang, active, track, learnHref } = Astro.props;
+const other = LOCALES.filter((locale) => locale !== lang);
+const items = [
+  { id: 'themes', label: t(lang, 'nav.themes'), href: homeUrl(lang) },
+  { id: 'roadmap', label: t(lang, 'nav.roadmap'), href: track ? roadmapUrl(lang, track) : homeUrl(lang) },
+  { id: 'learn', label: t(lang, 'nav.learn'), href: learnHref ?? (track ? learnTrackUrl(lang, track) : homeUrl(lang)) },
+  { id: 'questions', label: t(lang, 'nav.questions'), href: track ? questionsUrl(lang, track) : homeUrl(lang) },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={homeUrl(lang)}>
+      <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+      <span>{SITE_NAME}</span>
+    </a>
+    <nav aria-label={t(lang, 'nav.main')} class="main-nav">
+      {items.map((item) => (
+        <a href={item.href} data-nav={item.id} aria-current={item.id === active ? 'page' : undefined}>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+    <div class="header-spacer"></div>
+    <div class="header-tools">
+      <div class="search" data-search data-index={searchIndexUrl(lang)}>
+        <label for="site-search" class="sr-only">{t(lang, 'search.label')}</label>
+        <div class="search-box">
+          <Icon name="search" />
+          <input
+            id="site-search"
+            type="search"
+            role="combobox"
+            aria-expanded="false"
+            aria-controls="site-search-results"
+            aria-autocomplete="list"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={t(lang, 'search.placeholder')}
+          />
+          <kbd data-search-kbd>Ctrl K</kbd>
+        </div>
+        <ul id="site-search-results" class="search-results" role="listbox" aria-label={t(lang, 'search.label')} hidden></ul>
+      </div>
+      <button
+        type="button"
+        class="icon-btn"
+        data-theme-toggle
+        data-label-dark={t(lang, 'theme.toDark')}
+        data-label-light={t(lang, 'theme.toLight')}
+        aria-label={t(lang, 'theme.toDark')}
+      >
+        <Icon name="moon" size={18} class="theme-icon-moon" />
+        <Icon name="sun" size={18} class="theme-icon-sun" />
+      </button>
+      {other.map((locale) => (
+        <a
+          class="icon-btn"
+          href={switchLanguage(Astro.url.pathname, lang, locale)}
+          hreflang={locale}
+          lang={locale}
+          data-lang-switch={locale}
+          aria-label={t(locale, 'lang.switch', { name: LANGUAGE_NAMES[locale] })}
+        >
+          {locale.toUpperCase()}
+        </a>
+      ))}
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .brand:hover {
+    color: var(--text);
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--inverse);
+    color: var(--on-inverse);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .main-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .main-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--text-muted);
+  }
+  .main-nav a:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+  .main-nav a[aria-current='page'] {
+    font-weight: 600;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+  }
+  .header-spacer {
+    flex: 1 1 0px;
+  }
+  .header-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 440px;
+    min-width: 260px;
+  }
+  @media (max-width: 640px) {
+    .header-tools {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+  }
+  .search {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 10px 0 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-subtle);
+  }
+  .search-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+  }
+  .search-box input::placeholder {
+    color: var(--text-subtle);
+  }
+  .search-box input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .search-box kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1px 5px;
+    background: var(--bg);
+    white-space: nowrap;
+  }
+  /* The icons are rendered by Icon.astro, outside this component's style scope. */
+  :global(.theme-icon-sun) {
+    display: none;
+  }
+  :global([data-theme='dark'] .theme-icon-sun) {
+    display: block;
+  }
+  :global([data-theme='dark'] .theme-icon-moon) {
+    display: none;
+  }
+</style>
+
+<style is:global>
+  .search-results {
+    position: absolute;
+    z-index: 50;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    min-width: 280px;
+    max-height: min(420px, 70vh);
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--popover-shadow);
+  }
+  .search-results a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--text);
+  }
+  .search-results [aria-selected='true'] a,
+  .search-results a:hover {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+  .search-results .search-title {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .search-results .search-meta {
+    font-size: 12px;
+    color: var(--text-subtle);
+  }
+  .search-results .search-empty {
+    padding: 10px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+</style>

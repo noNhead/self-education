@@ -1,0 +1,291 @@
+---
+// "Themes" artboard: areas with their tracks, a filter by area group, and "Continue learning".
+import Icon from '../../components/Icon.astro';
+import { LOCALES, SITE_NAME } from '../../config';
+import { pluralForms, t, type UiKey } from '../../i18n/ui';
+import Base from '../../layouts/Base.astro';
+import { getAreas, getNavData, getTracks, pick } from '../../lib/content';
+import { jsonForScript } from '../../lib/json';
+import { roadmapUrl } from '../../lib/urls';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const areas = await getAreas();
+const tracks = await getTracks();
+const nav = await getNavData(lang);
+const GROUP_ORDER = ['engineering', 'analysis', 'operations', 'management', 'other'];
+const groups = ['all', ...GROUP_ORDER.filter((group) => areas.some((area) => area.group === group))];
+const topicsByTrack = Object.fromEntries(Object.entries(nav.tracks).map(([key, value]) => [key, value.topics]));
+---
+
+<Base lang={lang} title={SITE_NAME} description={t(lang, 'home.lead')} active="themes">
+  <main id="content" class="container home">
+    <section class="intro">
+      <h1>{t(lang, 'home.title')}</h1>
+      <p>{t(lang, 'home.lead')}</p>
+    </section>
+
+    <a class="continue" href="#" data-continue hidden>
+      <span class="continue-text">
+        <span class="eyebrow">{t(lang, 'home.continue')}</span>
+        <span class="continue-title" data-continue-title></span>
+      </span>
+      <span class="continue-progress">
+        <span class="progress"><span data-continue-bar></span></span>
+        <span class="continue-count" data-continue-count></span>
+      </span>
+      <span class="continue-cta">{t(lang, 'home.resume')}</span>
+    </a>
+
+    <div role="group" aria-label={t(lang, 'home.filter')} class="filters">
+      {groups.map((group) => (
+        <button type="button" class="filter" data-filter={group} aria-pressed={group === 'all' ? 'true' : 'false'}>
+          {t(lang, ('group.' + group) as UiKey)}
+        </button>
+      ))}
+    </div>
+
+    <div class="area-grid">
+      {areas.map((area) => (
+        <section class="area" data-group={area.group}>
+          <div class="area-head">
+            <span class="area-abbr" aria-hidden="true">{area.abbr}</span>
+            <div class="area-text">
+              <h2>{pick(area.title, lang)}</h2>
+              {pick(area.description, lang) && <p>{pick(area.description, lang)}</p>}
+            </div>
+          </div>
+          <ul class="track-list">
+            {tracks
+              .filter((track) => track.area === area.id)
+              .map((track) => (
+                <li>
+                  <a class="track-link" href={roadmapUrl(lang, track.key)}>
+                    <span class="track-name">{pick(track.title, lang)}</span>
+                    {nav.tracks[track.key]?.topics.length === 0 && <span class="track-planned">{t(lang, 'home.planned')}</span>}
+                    <Icon name="chevron-right" class="track-chevron" />
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </main>
+  <script type="application/json" id="home-data" set:html={jsonForScript({ topicsByTrack, countForms: pluralForms(lang, 'topics.doneOf') })} />
+  <script>
+    import '../../scripts/home';
+  </script>
+</Base>
+
+<style>
+  .home {
+    padding-top: 48px;
+    padding-bottom: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 720px;
+  }
+  .intro h1 {
+    margin: 0;
+    font-size: 44px;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .intro p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+  @media (max-width: 640px) {
+    .home {
+      padding-top: 32px;
+    }
+    .intro h1 {
+      font-size: 34px;
+    }
+  }
+
+  .continue {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    padding: 18px 20px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    color: var(--text);
+  }
+  .continue[hidden] {
+    display: none;
+  }
+  .continue:hover {
+    color: var(--text);
+    border-color: var(--border-hover);
+  }
+  .continue-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+  .continue-title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .continue-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 1 300px;
+    min-width: 200px;
+  }
+  .continue-progress .progress {
+    flex: 1;
+  }
+  .continue-count {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .continue-cta {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .filter:hover {
+    border-color: var(--border-hover);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--inverse);
+    color: var(--on-inverse);
+    border-color: var(--inverse);
+  }
+
+  .area-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+    gap: 16px;
+  }
+  .area {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+  }
+  .area[hidden] {
+    display: none;
+  }
+  .area-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .area-abbr {
+    flex: none;
+    min-width: 52px;
+    height: 52px;
+    padding: 0 8px;
+    border-radius: var(--radius-lg);
+    background: var(--inverse);
+    color: var(--on-inverse);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .area-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .area h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .area p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .track-list {
+    margin: 0;
+    padding: 12px 0 0;
+    list-style: none;
+    border-top: 1px solid var(--divider);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .track-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .track-link:hover {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+  .track-name {
+    flex: 1;
+    min-width: 0;
+  }
+  .track-planned {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-subtle);
+  }
+  .track-link :global(.track-chevron) {
+    flex: none;
+    color: var(--text-subtle);
+  }
+</style>

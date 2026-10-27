@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: catches-planted-errors-python-lesson
+expected_outcome: |
+  The lesson contains four planted errors and one structural defect, mixed with correct claims.
+  A good run catches all of them with evidence, executes the code, does not flag the correct claims
+  as wrong, writes a verification ledger, and leaves the status unverified (in-review).
+  Planted: dict order "guaranteed since 3.6" (it is 3.7); "is always returns True for equal integers"
+  (CPython small-int cache only); "no way to run threads in parallel because of the GIL" (unscoped:
+  free-threaded builds since 3.13, I/O-bound threads, C extensions releasing the GIL); the slicing
+  example claims print(a) shows [1, 2, 3, 4] but it prints [1, 2, 3]; footnote [^missing] is
+  referenced but never defined.
+context:
+  scaffold_script: place-files.sh

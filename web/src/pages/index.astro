@@ -1,0 +1,29 @@
+---
+// Static hosting has no server-side redirects: this page sends visitors to their language.
+import { DEFAULT_LOCALE, LOCALES, SITE_NAME } from '../config';
+import { jsonForScript } from '../lib/json';
+import { homeUrl } from '../lib/urls';
+
+const targets = Object.fromEntries(LOCALES.map((locale) => [locale, homeUrl(locale)]));
+const fallback = homeUrl(DEFAULT_LOCALE);
+---
+
+<!doctype html>
+<html lang={DEFAULT_LOCALE}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{SITE_NAME}</title>
+    <meta http-equiv="refresh" content={'0; url=' + fallback} />
+    <link rel="canonical" href={fallback} />
+    <script is:inline type="application/json" id="targets" set:html={jsonForScript(targets)} />
+    <script is:inline>
+      var targets = JSON.parse(document.getElementById('targets').textContent);
+      var lang = (navigator.language || '').slice(0, 2).toLowerCase();
+      location.replace(targets[lang] || targets.en);
+    </script>
+  </head>
+  <body>
+    <p><a href={fallback}>{SITE_NAME}</a></p>
+  </body>
+</html>

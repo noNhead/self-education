@@ -1,0 +1,12 @@
+---
+// All three status icons; the parent's data-status attribute shows one (see .status-icon in base.css).
+import Icon from './Icon.astro';
+interface Props {
+  size?: number;
+}
+const { size = 18 } = Astro.props;
+---
+
+<Icon name="done" size={size} class="status-icon is-done" />
+<Icon name="progress" size={size} class="status-icon is-progress" />
+<Icon name="todo" size={size} class="status-icon is-todo" />

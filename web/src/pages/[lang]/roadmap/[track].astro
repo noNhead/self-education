@@ -1,0 +1,500 @@
+---
+// "Roadmap" artboard: track picker, stages with topics, progress, and the selected-topic panel.
+import StatusIcons from '../../../components/StatusIcons.astro';
+import { LOCALES } from '../../../config';
+import { pluralForms, t, type UiKey } from '../../../i18n/ui';
+import Base from '../../../layouts/Base.astro';
+import { getAreas, getRoadmap, getTracks, groupOutcomes, pick, type RoadmapTopic } from '../../../lib/content';
+import { jsonForScript } from '../../../lib/json';
+import { questionsUrl, roadmapUrl } from '../../../lib/urls';
+
+export async function getStaticPaths() {
+  const tracks = await getTracks();
+  return LOCALES.flatMap((lang) => tracks.map((track) => ({ params: { lang, track: track.key } })));
+}
+
+const { lang, track: trackKey } = Astro.params;
+const tracks = await getTracks();
+const areas = await getAreas();
+const track = tracks.find((item) => item.key === trackKey)!;
+const stages = await getRoadmap(lang, trackKey);
+const topics = stages.flatMap((stage) => stage.topics);
+const title = pick(track.title, lang);
+const areaTitle = (id: string) => pick(areas.find((area) => area.id === id)?.title ?? {}, lang);
+const statusLabels = { todo: t(lang, 'status.todo'), progress: t(lang, 'status.progress'), done: t(lang, 'status.done') };
+const levelLabel = (level: string) => t(lang, `level.${level}` as UiKey);
+// A lesson that goes deeper than its entry level shows the range it covers, e.g. "Junior–Senior".
+const levelSpan = (topic: RoadmapTopic) =>
+  topic.levels.length > 1 ? levelLabel(topic.levels[0]) + '–' + levelLabel(topic.levels[topic.levels.length - 1]) : levelLabel(topic.level);
+---
+
+<Base lang={lang} title={t(lang, 'roadmap.title', { track: title })} description={pick(track.description, lang)} active="roadmap" track={trackKey}>
+  <main id="content" class="container roadmap">
+    <section aria-labelledby="tracks-h" class="tracks">
+      <h2 id="tracks-h" class="eyebrow">{t(lang, 'roadmap.chooseTrack')}</h2>
+      <nav aria-label={t(lang, 'roadmap.tracks')} class="track-grid">
+        {tracks.map((item) => (
+          <a class="track-card" href={roadmapUrl(lang, item.key)} aria-current={item.key === trackKey ? 'page' : undefined}>
+            <span class="track-area">{areaTitle(item.area)}</span>
+            <span class="track-title">{pick(item.title, lang)}</span>
+          </a>
+        ))}
+      </nav>
+    </section>
+
+    <section class="track-head">
+      <div class="track-intro">
+        <h1>{title}</h1>
+        {pick(track.description, lang) && <p>{pick(track.description, lang)}</p>}
+      </div>
+      {topics.length > 0 && (
+        <div class="track-progress">
+          <div class="progress-line">
+            <span class="progress-label">{t(lang, 'roadmap.progress')}</span>
+            <span data-progress-count>{t(lang, 'roadmap.doneOf', { done: 0, total: topics.length }, topics.length)}</span>
+          </div>
+          <div class="progress"><span data-progress-bar></span></div>
+          <ul aria-label={t(lang, 'roadmap.legend')} class="legend">
+            <li data-status="done"><StatusIcons size={14} />{statusLabels.done}</li>
+            <li data-status="progress"><StatusIcons size={14} />{statusLabels.progress}</li>
+            <li data-status="todo"><StatusIcons size={14} />{statusLabels.todo}</li>
+            <li><span class="badge-optional">{t(lang, 'optional')}</span>{t(lang, 'roadmap.optionalHint')}</li>
+          </ul>
+        </div>
+      )}
+    </section>
+
+    {topics.length === 0 ? (
+      <div class="card empty-state"><p>{t(lang, 'roadmap.empty')}</p></div>
+    ) : (
+      <div class="roadmap-body">
+        <ol aria-label={t(lang, 'roadmap.stages')} class="stages">
+          {stages.map((stage, i) => (
+            <li class="stage">
+              <div class="stage-rail" aria-hidden="true">
+                <span class="stage-n">{stage.module.n}</span>
+                {i < stages.length - 1 && <span class="stage-line"></span>}
+              </div>
+              <div class="stage-body">
+                <div class="stage-text">
+                  <h2>{stage.title}</h2>
+                  {stage.goal && <p>{stage.goal}</p>}
+                </div>
+                <div class="topic-grid">
+                  {stage.topics.map((topic) => (
+                    <button type="button" class="topic" data-topic={topic.topicId} data-status="todo" aria-pressed="false" aria-controls="topic-panel">
+                      <StatusIcons />
+                      <span class="topic-title">{topic.title}</span>
+                      <span class="topic-level">{levelSpan(topic)}</span>
+                      {topic.optional && <span class="badge-optional">{t(lang, 'optional')}</span>}
+                      <span class="sr-only" data-status-label>— {statusLabels.todo}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <aside id="topic-panel" aria-label={t(lang, 'roadmap.selected')} class="panel" aria-live="polite">
+          {stages.flatMap((stage) =>
+            stage.topics.map((topic, i) => (
+              <div class="panel-topic" data-panel={topic.topicId} hidden={!(stage === stages[0] && i === 0)}>
+                <div class="panel-head">
+                  <span class="eyebrow">{t(lang, 'roadmap.stage', { n: stage.module.n })} · {stage.title}</span>
+                  <h2>{topic.title}</h2>
+                  <span class="panel-level">{levelSpan(topic)}{topic.optional ? ' · ' + t(lang, 'optional') : ''}</span>
+                </div>
+                <div class="panel-status">
+                  <span id={'status-l-' + topic.topicId} class="panel-label">{t(lang, 'roadmap.status')}</span>
+                  <div role="group" aria-labelledby={'status-l-' + topic.topicId} class="segmented">
+                    {(['todo', 'progress', 'done'] as const).map((status) => (
+                      <button type="button" class="seg" data-set-status={status} aria-pressed={status === 'todo' ? 'true' : 'false'}>
+                        {statusLabels[status]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {topic.outcomes.length > 0 && (
+                  <div class="panel-learn">
+                    <h3 class="panel-label">{t(lang, 'roadmap.learn')}</h3>
+                    {groupOutcomes(topic.outcomes).map((group) => (
+                      <>
+                        {group.level && <span class="level-badge" data-level={group.level}>{levelLabel(group.level)}</span>}
+                        <ul>{group.items.map((outcome) => <li>{outcome}</li>)}</ul>
+                      </>
+                    ))}
+                  </div>
+                )}
+                <div class="panel-actions">
+                  <a class="btn btn-primary" href={topic.url}>{t(lang, 'roadmap.openLesson')}</a>
+                  <a class="btn" href={questionsUrl(lang, trackKey) + '?topic=' + encodeURIComponent(topic.topicId)}>{t(lang, 'roadmap.practice')}</a>
+                </div>
+                <p class="panel-note">{t(lang, 'roadmap.saved')}</p>
+              </div>
+            )),
+          )}
+        </aside>
+      </div>
+    )}
+  </main>
+  <script
+    type="application/json"
+    id="roadmap-data"
+    set:html={jsonForScript({ topics: topics.map((topic) => topic.topicId), labels: statusLabels, countForms: pluralForms(lang, 'roadmap.doneOf') })}
+  />
+  <script>
+    import '../../../scripts/roadmap';
+  </script>
+</Base>
+
+<style>
+  .roadmap {
+    padding-top: 40px;
+    padding-bottom: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .tracks h2 {
+    font-size: 13px;
+  }
+  .track-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: 12px;
+  }
+  .track-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .track-card:hover {
+    border-color: var(--border-hover);
+  }
+  .track-area {
+    font-size: 12px;
+    color: var(--text-subtle);
+  }
+  .track-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .track-card[aria-current='page'] {
+    background: var(--inverse);
+    border-color: var(--inverse);
+  }
+  .track-card[aria-current='page'] .track-area {
+    color: var(--on-inverse-muted);
+  }
+  .track-card[aria-current='page'] .track-title {
+    color: var(--on-inverse);
+  }
+
+  .track-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .track-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+  .track-intro h1 {
+    margin: 0;
+    font-size: 40px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .track-intro p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--text-muted);
+    max-width: 640px;
+    text-wrap: pretty;
+  }
+  @media (max-width: 640px) {
+    .track-intro h1 {
+      font-size: 32px;
+    }
+  }
+  .track-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 0 1 360px;
+    min-width: 260px;
+  }
+  .progress-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .progress-label {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .legend {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .roadmap-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 32px;
+  }
+  .stages {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    flex: 999 1 640px;
+    min-width: 0;
+  }
+  .stage {
+    display: flex;
+    gap: 20px;
+  }
+  .stage-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 40px;
+  }
+  .stage-n {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .stage-line {
+    flex: 1;
+    width: 1px;
+    min-height: 24px;
+    background: var(--border-strong);
+  }
+  .stage-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 6px 0 36px;
+  }
+  .stage-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stage-text h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .stage-text p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 10px;
+  }
+  .topic {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .topic:hover {
+    border-color: var(--border-hover);
+  }
+  .topic[aria-pressed='true'] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    background: var(--selected-bg);
+  }
+  .topic-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .topic-level {
+    flex: none;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--chip);
+    color: var(--text-muted);
+  }
+  .panel-level {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .panel {
+    flex: 1 1 320px;
+    min-width: 0;
+    position: sticky;
+    top: 24px;
+    /* A long topic (outcomes for three levels) must not run below the window while the panel sticks. */
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+  }
+  @media (max-width: 1000px) {
+    .panel {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
+  }
+  .panel-topic {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .panel-topic[hidden] {
+    display: none;
+  }
+  .panel-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .panel-head h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .panel-label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .panel-status,
+  .panel-learn {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .segmented {
+    display: grid;
+    /* Columns follow their labels so longer translations ("В процессе") get more room,
+       but may shrink below them in a narrow panel; a label then wraps instead of overflowing. */
+    grid-template-columns: repeat(3, minmax(0, auto));
+    gap: 4px;
+    padding: 4px;
+    background: var(--divider);
+    border-radius: var(--radius-md);
+  }
+  .seg {
+    min-width: 0;
+    min-height: 40px;
+    padding: 4px 8px;
+    line-height: 1.2;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .seg[aria-pressed='true'] {
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: var(--shadow-seg);
+  }
+  .panel-learn .level-badge {
+    align-self: flex-start;
+    margin-top: 4px;
+  }
+  .panel-learn ul {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .panel-actions .btn {
+    flex: 1 1 140px;
+  }
+  .panel-note {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-subtle);
+  }
+</style>

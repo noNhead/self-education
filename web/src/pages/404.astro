@@ -1,0 +1,44 @@
+---
+// Static hosts serve this for unknown paths; it cannot know the language, so it offers both.
+import { DEFAULT_LOCALE, LOCALES } from '../config';
+import { t } from '../i18n/ui';
+import Base from '../layouts/Base.astro';
+import { homeUrl } from '../lib/urls';
+---
+
+<Base lang={DEFAULT_LOCALE} title={t(DEFAULT_LOCALE, 'notFound.title')}>
+  <main id="content" class="container not-found">
+    {LOCALES.map((lang) => (
+      <section lang={lang}>
+        <h1>{t(lang, 'notFound.title')}</h1>
+        <p>{t(lang, 'notFound.lead')}</p>
+        <a class="btn btn-primary" href={homeUrl(lang)}>{t(lang, 'notFound.home')}</a>
+      </section>
+    ))}
+  </main>
+</Base>
+
+<style>
+  .not-found {
+    padding-top: 64px;
+    padding-bottom: 96px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: 32px;
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 32px;
+    letter-spacing: -0.02em;
+  }
+  p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+</style>

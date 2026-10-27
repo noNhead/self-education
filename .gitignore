@@ -1,0 +1,35 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.astro/
+.cache/
+
+# Logs and caches of the tooling (npm, Python scripts, Java examples run in place)
+*.log
+npm-debug.log*
+__pycache__/
+*.py[cod]
+*.class
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local Claude Code settings: the desktop app's preview servers and worktrees
+.claude/settings.local.json
+.claude/launch.json
+.claude/worktrees/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Skill evaluation runs (generated)
+.claude/skills/*-workspace/

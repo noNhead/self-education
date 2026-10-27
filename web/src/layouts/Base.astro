@@ -1,0 +1,71 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Header, { type Section } from '../components/Header.astro';
+import { LOCALES, SAMPLE_CONTENT, SITE_NAME } from '../config';
+import { t } from '../i18n/ui';
+import { getNavData } from '../lib/content';
+import { jsonForScript } from '../lib/json';
+import { href, switchLanguage } from '../lib/urls';
+
+interface Props {
+  lang: string;
+  title: string;
+  description?: string;
+  active?: Section;
+  /** The track this page belongs to; pages without one use the learner's last track. */
+  track?: string;
+  white?: boolean;
+}
+const { lang, title, description, active, track, white } = Astro.props;
+const nav = await getNavData(lang);
+const headerTrack = track ?? nav.defaultTrack;
+const strings = {
+  copy: t(lang, 'code.copy'),
+  copied: t(lang, 'code.copied'),
+  searchEmpty: t(lang, 'search.empty'),
+  searchLesson: t(lang, 'search.lesson'),
+  searchQuestion: t(lang, 'search.question'),
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title === SITE_NAME ? title : title + ' · ' + SITE_NAME}</title>
+    {description && <meta name="description" content={description} />}
+    {LOCALES.map((locale) => (
+      <link rel="alternate" hreflang={locale} href={switchLanguage(Astro.url.pathname, lang, locale)} />
+    ))}
+    <script is:inline>
+      // Set the theme before first paint: the stored choice, else the system preference.
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem('its:theme');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body class={white ? 'page-white' : undefined}>
+    <a class="skip-link" href="#content">{t(lang, 'site.skip')}</a>
+    {SAMPLE_CONTENT && <div class="sample-banner">{t(lang, 'sample.banner')}</div>}
+    <Header lang={lang} active={active} track={headerTrack} learnHref={headerTrack ? nav.tracks[headerTrack]?.learn : undefined} />
+    <slot />
+    <script type="application/json" id="nav-data" set:html={jsonForScript({ ...nav, pageTrack: track ?? null, lang, lessonBase: href(lang, 'learn') })} />
+    <script type="application/json" id="ui-strings" set:html={jsonForScript(strings)} />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

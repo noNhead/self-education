@@ -1,0 +1,497 @@
+---
+// "Learn" artboard: lesson navigation, the rendered Markdown lesson, and "On this page".
+// /<lang>/learn/<track>/ is the track's landing page, shown when no lesson is written yet.
+import 'katex/dist/katex.min.css';
+import '../../../styles/prose.css';
+import { render } from 'astro:content';
+import { LOCALES, REPO_BRANCH, REPO_URL } from '../../../config';
+import { t, type UiKey } from '../../../i18n/ui';
+import Base from '../../../layouts/Base.astro';
+import { getLessons, getQuestions, getRoadmap, getTracks, pick, type Lesson } from '../../../lib/content';
+import { jsonForScript } from '../../../lib/json';
+import { learnTrackUrl, lessonUrl, questionsUrl, roadmapUrl } from '../../../lib/urls';
+
+export async function getStaticPaths() {
+  const tracks = await getTracks();
+  const paths = [];
+  for (const lang of LOCALES) {
+    for (const track of tracks) paths.push({ params: { lang, slug: track.key }, props: { trackKey: track.key, lesson: undefined } });
+    for (const lesson of await getLessons(lang)) {
+      paths.push({ params: { lang, slug: lesson.data.topicId.split('.').join('/') }, props: { trackKey: lesson.data.track, lesson } });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  trackKey: string;
+  lesson?: Lesson;
+}
+const { lang } = Astro.params;
+const { trackKey, lesson } = Astro.props;
+const tracks = await getTracks();
+const track = tracks.find((item) => item.key === trackKey)!;
+const trackTitle = pick(track.title, lang);
+const stages = await getRoadmap(lang, trackKey);
+const ordered = stages.flatMap((stage) => stage.topics.map((topic) => ({ ...topic, stage })));
+const index = lesson ? ordered.findIndex((topic) => topic.topicId === lesson.data.topicId) : -1;
+const current = index >= 0 ? ordered[index] : undefined;
+const prev = index > 0 ? ordered[index - 1] : undefined;
+const next = index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : undefined;
+
+const rendered = lesson ? await render(lesson) : undefined;
+const Content = rendered?.Content;
+// Depth-layer headings ("Junior: …", see rehype-content) show a level badge in the TOC and get jump links in the meta row.
+const LAYER = /^(Junior|Middle|Senior):\s*(.*)$/;
+const toc = (rendered?.headings ?? [])
+  .filter((h) => (h.depth === 2 || h.depth === 3) && !h.slug.endsWith('footnotes') && h.slug !== 'footnote-label')
+  // "### Junior" groups inside "In interviews" and "Check yourself" would only repeat the level names.
+  .filter((h) => !(h.depth === 3 && /^(Junior|Middle|Senior)$/.test(h.text.trim())))
+  .map((h) => {
+    const layer = h.depth === 2 ? LAYER.exec(h.text) : null;
+    return { ...h, level: layer ? layer[1].toLowerCase() : '', label: layer ? layer[2].charAt(0).toUpperCase() + layer[2].slice(1) : h.text };
+  });
+const layers = toc.filter((h) => h.level);
+const levelLabel = (level: string) => t(lang, ('level.' + level) as UiKey);
+const hasQuestions = lesson ? (await getQuestions(lang, trackKey)).some((q) => q.topicId === lesson.data.topicId) : false;
+const isFallback = lesson ? lesson.data.lang !== lang : false;
+const minutes = lesson ? (lesson.data.minutes ?? Math.max(1, Math.round(lesson.data.words / 200))) : 0;
+const updated = lesson?.data.updated
+  ? new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${lesson.data.updated}T00:00:00Z`))
+  : undefined;
+const statusKey: Record<string, UiKey> = { draft: 'learn.draft', 'in-review': 'learn.inReview', outdated: 'learn.outdated', verified: 'learn.verified' };
+const sourceHref = lesson && REPO_URL ? `${REPO_URL.replace(/\/$/, '')}/blob/${REPO_BRANCH}/${lesson.data.repoPath}` : undefined;
+const pageTitle = lesson ? lesson.data.title : `${trackTitle}: ${t(lang, 'nav.learn')}`;
+const practiceHref = lesson ? `${questionsUrl(lang, trackKey)}?topic=${encodeURIComponent(lesson.data.topicId)}` : '';
+---
+
+<Base lang={lang} title={pageTitle} active="learn" track={trackKey} white>
+  <div class="container learn">
+    <nav aria-label={t(lang, 'learn.lessons')} class="lesson-nav">
+      <div class="track-pick">
+        <label for="track-select" class="eyebrow">{t(lang, 'learn.track')}</label>
+        <select id="track-select" class="select" data-track-select>
+          {tracks.map((item) => <option value={item.key} selected={item.key === trackKey}>{pick(item.title, lang)}</option>)}
+        </select>
+      </div>
+      {stages.length > 0 && (
+        <ul class="module-list">
+          {stages.map((stage) => {
+            const isCurrent = current?.stage.module.id === stage.module.id;
+            const first = stage.topics.find((topic) => topic.hasBody) ?? stage.topics[0];
+            return (
+              <li>
+                <a href={first.url} class:list={['module-link', { current: isCurrent }]}>
+                  {stage.module.n} · {stage.title}
+                </a>
+                {isCurrent && (
+                  <ul class="topic-list">
+                    {stage.topics.map((topic) => (
+                      <li>
+                        <a href={topic.url} aria-current={topic.topicId === current?.topicId ? 'page' : undefined}>
+                          {topic.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </nav>
+
+    <main id="content" class="lesson-main">
+      <article class="lesson">
+        <nav aria-label={t(lang, 'learn.breadcrumb')} class="crumbs">
+          <ol>
+            <li><a href={roadmapUrl(lang, trackKey)}>{trackTitle}</a></li>
+            {current && (
+              <>
+                <li aria-hidden="true">/</li>
+                <li><a href={(current.stage.topics.find((topic) => topic.hasBody) ?? current.stage.topics[0]).url}>{current.stage.title}</a></li>
+              </>
+            )}
+          </ol>
+        </nav>
+
+        <h1>{pageTitle}</h1>
+
+        {lesson && (
+          <div class="lesson-meta">
+            <span>{t(lang, 'learn.minRead', { n: minutes })}</span>
+            {updated && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{t(lang, 'learn.updated', { date: updated })}</span>
+              </>
+            )}
+            <span aria-hidden="true">·</span>
+            {sourceHref ? <a class="source" href={sourceHref}>{lesson.data.repoPath}</a> : <span class="source">{lesson.data.repoPath}</span>}
+            <div class="tags">
+              <span class:list={['chip', lesson.data.status === 'verified' ? 'chip-known' : 'chip-review']}>{t(lang, statusKey[lesson.data.status] ?? 'learn.draft')}</span>
+              {lesson.data.tags.map((tag) => <span class="chip">{tag}</span>)}
+            </div>
+            {layers.length > 1 && (
+              <nav class="layer-links" aria-label={t(lang, 'learn.levels')}>
+                <span>{t(lang, 'learn.levels')}</span>
+                {layers.map((h) => <a class="level-badge" data-level={h.level} href={'#' + h.slug}>{levelLabel(h.level)}</a>)}
+              </nav>
+            )}
+          </div>
+        )}
+
+        {isFallback && <p class="notice">{t(lang, 'learn.fallback')}</p>}
+        {lesson?.data.stale && <p class="notice">{t(lang, 'learn.stale')}</p>}
+
+        {lesson && lesson.data.hasBody && Content ? (
+          <div class="prose" lang={lesson.data.lang} data-lesson-body>
+            <Content />
+          </div>
+        ) : (
+          <div class="empty-state lesson-empty">
+            <p>{lesson ? t(lang, 'learn.notWritten') : t(lang, 'learn.noLessons')}</p>
+            <a class="btn" href={roadmapUrl(lang, trackKey)}>{t(lang, 'learn.toRoadmap')}</a>
+          </div>
+        )}
+
+        {lesson && (
+          <div class="finish">
+            <div class="finish-text">
+              <span class="finish-title">{t(lang, 'learn.finished')}</span>
+              {hasQuestions && <span class="finish-hint">{t(lang, 'learn.finishedHint', { topic: lesson.data.title })}</span>}
+            </div>
+            <div class="finish-actions">
+              <button type="button" class="btn" data-complete aria-pressed="false" data-label-done={t(lang, 'learn.completed')} data-label-todo={t(lang, 'learn.markComplete')}>
+                {t(lang, 'learn.markComplete')}
+              </button>
+              {hasQuestions && (
+                <a class="btn btn-primary" href={practiceHref}>{t(lang, 'roadmap.practice')}</a>
+              )}
+            </div>
+          </div>
+        )}
+
+        {(prev || next) && (
+          <nav aria-label={t(lang, 'learn.lessonNav')} class="pager">
+            {prev ? (
+              <a href={prev.url} class="pager-link">
+                <span class="pager-dir">{t(lang, 'learn.prev')}</span>
+                <span class="pager-title">{prev.title}</span>
+              </a>
+            ) : <span></span>}
+            {next && (
+              <a href={next.url} class="pager-link pager-next">
+                <span class="pager-dir">{t(lang, 'learn.next')}</span>
+                <span class="pager-title">{next.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+      </article>
+    </main>
+
+    <aside aria-label={t(lang, 'learn.onThisPage')} class="toc">
+      {toc.length > 0 && (
+        <>
+          <span class="eyebrow">{t(lang, 'learn.onThisPage')}</span>
+          <ul>
+            {toc.map((heading) => (
+              <li>
+                <a href={'#' + heading.slug} class:list={{ sub: heading.depth === 3 }} data-toc={heading.slug}>
+                  {heading.level && <span class="level-badge" data-level={heading.level}>{levelLabel(heading.level)}</span>}
+                  {heading.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </aside>
+  </div>
+
+  {lesson && (
+    <script
+      type="application/json"
+      id="lesson-data"
+      set:html={jsonForScript({
+        topicId: lesson.data.topicId,
+        track: trackKey,
+        title: lesson.data.title,
+        trackTitle,
+        url: lessonUrl(lang, lesson.data.topicId),
+      })}
+    />
+  )}
+  <script type="application/json" id="learn-tracks" set:html={jsonForScript(Object.fromEntries(tracks.map((item) => [item.key, learnTrackUrl(lang, item.key)])))} />
+  <script>
+    import '../../../scripts/lesson';
+  </script>
+</Base>
+
+<style>
+  .learn {
+    padding-top: 32px;
+    padding-bottom: 96px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 40px;
+  }
+
+  .lesson-nav {
+    flex: 1 1 220px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-size: 14px;
+  }
+  .track-pick {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .module-list,
+  .topic-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .topic-list {
+    margin: 2px 0 0 12px;
+    padding-left: 10px;
+    border-left: 1px solid var(--border);
+  }
+  .module-link,
+  .topic-list a {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+  .module-link:hover,
+  .topic-list a:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+  .module-link.current {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .topic-list a[aria-current='page'] {
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    font-weight: 500;
+  }
+
+  .lesson-main {
+    flex: 999 1 560px;
+    min-width: 0;
+  }
+  .lesson {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .crumbs {
+    font-size: 13px;
+    color: var(--text-subtle);
+    margin-bottom: 12px;
+  }
+  .crumbs ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .crumbs a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+  .lesson h1 {
+    margin: 0 0 14px;
+    font-size: 38px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-wrap: balance;
+  }
+  @media (max-width: 640px) {
+    .lesson h1 {
+      font-size: 30px;
+    }
+  }
+  .lesson-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .source {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  span.source {
+    color: var(--text-subtle);
+  }
+  .layer-links {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  .layer-links a {
+    text-decoration: none;
+  }
+  .toc .level-badge {
+    margin-right: 6px;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .notice {
+    margin: 0 0 24px;
+    padding: 12px 14px;
+    border: 1px solid var(--note-border);
+    border-radius: var(--radius-md);
+    background: var(--note-bg);
+    font-size: 14px;
+    color: var(--text-body);
+  }
+  .lesson-empty {
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    margin-bottom: 28px;
+  }
+
+  .finish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    margin-bottom: 20px;
+  }
+  .finish-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .finish-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .finish-hint {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .finish-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 12px;
+  }
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+  }
+  .pager-link:hover {
+    border-color: var(--border-hover);
+  }
+  .pager-next {
+    align-items: flex-end;
+    text-align: right;
+  }
+  .pager-dir {
+    font-size: 12px;
+    color: var(--text-subtle);
+  }
+  .pager-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .toc {
+    flex: 1 1 200px;
+    min-width: 0;
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .toc ul {
+    margin: 0;
+    padding: 0 0 0 12px;
+    list-style: none;
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .toc a {
+    display: block;
+    padding: 5px 0;
+    text-decoration: none;
+    color: var(--text-muted);
+  }
+  .toc a:hover {
+    color: var(--text);
+  }
+  .toc a.sub {
+    padding-left: 12px;
+  }
+  .toc a[aria-current='location'] {
+    color: var(--accent-strong);
+    font-weight: 600;
+  }
+  @media (max-width: 1100px) {
+    .toc {
+      position: static;
+      order: -1;
+      display: none;
+    }
+  }
+</style>

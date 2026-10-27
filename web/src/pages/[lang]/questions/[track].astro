@@ -1,0 +1,738 @@
+---
+// "Questions & answers" artboard, with in-browser grading: the learner answers, checks, and the
+// points add up by topic, stage, level and theme (docs/content-format.md, "Questions").
+import '../../../styles/prose.css';
+import Icon from '../../../components/Icon.astro';
+import { LOCALES } from '../../../config';
+import { pluralForms, t, type UiKey } from '../../../i18n/ui';
+import Base from '../../../layouts/Base.astro';
+import { getLessons, getQuestions, getRoadmap, getTracks, LEVELS, pick } from '../../../lib/content';
+import { jsonForScript } from '../../../lib/json';
+import { lessonUrl, questionDomId } from '../../../lib/urls';
+
+export async function getStaticPaths() {
+  const tracks = await getTracks();
+  return LOCALES.flatMap((lang) => tracks.map((track) => ({ params: { lang, track: track.key } })));
+}
+
+const { lang, track: trackKey } = Astro.params;
+const tracks = await getTracks();
+const track = tracks.find((item) => item.key === trackKey)!;
+const trackTitle = pick(track.title, lang);
+const stages = await getRoadmap(lang, trackKey);
+const topicOrder = stages.flatMap((stage) => stage.topics.map((topic) => topic.topicId));
+const lessons = await getLessons(lang, trackKey);
+const lessonOf = (topicId: string) => lessons.find((lesson) => lesson.data.topicId === topicId);
+const questions = (await getQuestions(lang, trackKey)).sort(
+  (a, b) => topicOrder.indexOf(a.topicId) - topicOrder.indexOf(b.topicId) || a.order - b.order,
+);
+const topics = topicOrder
+  .map((topicId) => ({ topicId, title: lessonOf(topicId)?.data.title ?? topicId, count: questions.filter((q) => q.topicId === topicId).length }))
+  .filter((topic) => topic.count > 0);
+const levels = LEVELS.map((level) => ({ level, count: questions.filter((q) => q.level === level).length })).filter((l) => l.count > 0);
+const pools = (['practice', 'interview'] as const).map((pool) => ({ pool, count: questions.filter((q) => q.pool === pool).length })).filter((p) => p.count > 0);
+
+const domId = (q: { topicId: string; localId: string }) => questionDomId(q.topicId, q.localId);
+const levelLabel = (level: string) => t(lang, `level.${level}` as UiKey);
+const pointsLabel = (n: number) => t(lang, 'questions.points', { n }, n);
+// Question titles are Markdown; inline-code backticks are dropped for display.
+const plainTitle = (title: string) => title.replaceAll(String.fromCharCode(96), '');
+// Footnotes go last, after an open question's checklist, so "Your answer covered:" leads straight into it.
+const splitFootnotes = (html: string) => {
+  const match = /<section[^>]*class="footnotes"[\s\S]*<\/section>/.exec(html);
+  return match ? { body: html.replace(match[0], ''), notes: match[0] } : { body: html, notes: '' };
+};
+
+const scriptData = {
+  keys: Object.fromEntries(questions.map((q) => [q.topicId + '/' + q.localId, q.key])),
+  labels: {
+    topic: Object.fromEntries(topics.map((topic) => [topic.topicId, topic.title])),
+    stage: Object.fromEntries(stages.map((stage) => [stage.module.folder, stage.module.n + ' · ' + stage.title])),
+    level: Object.fromEntries(LEVELS.map((level) => [level, levelLabel(level)])),
+    theme: Object.fromEntries(Object.entries(track.themes).map(([id, names]) => [id, pick(names, lang)])),
+  },
+  strings: {
+    correct: t(lang, 'questions.correct'),
+    partly: t(lang, 'questions.partly'),
+    wrong: t(lang, 'questions.wrong'),
+    scored: t(lang, 'questions.scored'),
+    needAnswer: t(lang, 'questions.needAnswer'),
+    answeredOf: t(lang, 'questions.answeredOf'),
+    resetConfirm: t(lang, 'questions.resetConfirm'),
+  },
+  plurals: {
+    showing: pluralForms(lang, 'questions.showing'),
+    resultsTotal: pluralForms(lang, 'questions.resultsTotal'),
+  },
+};
+---
+
+<Base lang={lang} title={t(lang, 'questions.title', { track: trackTitle })} active="questions" track={trackKey}>
+  <div class="container questions">
+    <div class="q-head">
+      <div class="q-intro">
+        <h1>{t(lang, 'questions.title', { track: trackTitle })}</h1>
+        <p>{t(lang, 'questions.lead')}</p>
+      </div>
+      {questions.length > 0 && (
+        <div class="q-head-actions">
+          <button type="button" class="btn btn-sm" data-expand-all>{t(lang, 'questions.expandAll')}</button>
+          <button type="button" class="btn btn-sm" data-collapse-all>{t(lang, 'questions.collapseAll')}</button>
+        </div>
+      )}
+    </div>
+
+    <div class="q-body">
+      <aside aria-label={t(lang, 'questions.filters')} class="filters">
+        <div class="field">
+          <label for="track-select" class="field-label">{t(lang, 'learn.track')}</label>
+          <select id="track-select" class="select" data-track-select>
+            {tracks.map((item) => <option value={item.key} selected={item.key === trackKey}>{pick(item.title, lang)}</option>)}
+          </select>
+        </div>
+        {levels.length > 0 && (
+          <fieldset>
+            <legend class="field-label">{t(lang, 'questions.level')}</legend>
+            {levels.map(({ level, count }) => (
+              <label class="check">
+                <input type="checkbox" data-filter-level value={level} checked />
+                <span class="check-text">{levelLabel(level)}</span>
+                <span class="count">{count}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {topics.length > 0 && (
+          <fieldset>
+            <legend class="field-label">{t(lang, 'questions.topic')}</legend>
+            {topics.map((topic) => (
+              <label class="check">
+                <input type="checkbox" data-filter-topic value={topic.topicId} checked />
+                <span class="check-text">{topic.title}</span>
+                <span class="count">{topic.count}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {pools.length > 1 && (
+          <fieldset>
+            <legend class="field-label">{t(lang, 'questions.pool')}</legend>
+            {pools.map(({ pool, count }) => (
+              <label class="check">
+                <input type="checkbox" data-filter-pool value={pool} checked />
+                <span class="check-text">{t(lang, pool === 'practice' ? 'questions.poolPractice' : 'questions.poolInterview')}</span>
+                <span class="count">{count}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {questions.length > 0 && (
+          <fieldset>
+            <legend class="field-label">{t(lang, 'questions.show')}</legend>
+            <label class="check"><input type="radio" name="show" value="all" data-filter-show checked />{t(lang, 'questions.showAll')}</label>
+            <label class="check"><input type="radio" name="show" value="review" data-filter-show />{t(lang, 'questions.showReview')}</label>
+            <label class="check"><input type="radio" name="show" value="new" data-filter-show />{t(lang, 'questions.showNew')}</label>
+          </fieldset>
+        )}
+        <p class="saved">{t(lang, 'questions.saved')}</p>
+      </aside>
+
+      <main id="content" class="q-list">
+        {questions.length === 0 ? (
+          <div class="card empty-state"><p>{t(lang, 'questions.empty')}</p></div>
+        ) : (
+          <>
+            <section class="results" aria-labelledby="results-h">
+              <div class="results-head">
+                <h2 id="results-h">{t(lang, 'questions.results')}</h2>
+                <button type="button" class="link-btn" data-reset hidden>{t(lang, 'questions.reset')}</button>
+              </div>
+              <p class="results-total" data-results-total aria-live="polite"></p>
+              <div class="progress"><span data-results-bar></span></div>
+              <p class="results-empty" data-results-empty>{t(lang, 'questions.resultsEmpty')}</p>
+              <div class="results-grid" data-results-grid hidden>
+                <div class="results-group"><h3>{t(lang, 'questions.groupTopic')}</h3><ul data-group="topic"></ul></div>
+                <div class="results-group"><h3>{t(lang, 'questions.groupStage')}</h3><ul data-group="stage"></ul></div>
+                <div class="results-group"><h3>{t(lang, 'questions.groupLevel')}</h3><ul data-group="level"></ul></div>
+                <div class="results-group"><h3>{t(lang, 'questions.groupTheme')}</h3><ul data-group="theme"></ul></div>
+              </div>
+            </section>
+
+            <div class="list-bar">
+              <span data-showing aria-live="polite">{t(lang, 'questions.showing', { shown: questions.length, total: questions.length }, questions.length)}</span>
+              <label class="sort">
+                {t(lang, 'questions.sort')}
+                <select class="select select-sm" data-sort>
+                  <option value="topic" selected>{t(lang, 'questions.byTopic')}</option>
+                  <option value="level">{t(lang, 'questions.byLevel')}</option>
+                  <option value="random">{t(lang, 'questions.random')}</option>
+                </select>
+              </label>
+            </div>
+            <p class="card empty-state" data-no-match hidden>{t(lang, 'questions.noMatch')}</p>
+            <div class="q-items" data-items>
+              {questions.map((q, i) => {
+                const id = domId(q);
+                const lesson = lessonOf(q.topicId);
+                const choice = q.type === 'single' || q.type === 'multi';
+                const explanation = splitFootnotes(q.explanationHtml);
+                return (
+                  <article
+                    class="q"
+                    id={id}
+                    data-question={q.topicId + '/' + q.localId}
+                    data-type={q.type}
+                    data-topic={q.topicId}
+                    data-stage={q.module}
+                    data-level={q.level}
+                    data-pool={q.pool}
+                    data-themes={q.themes.join(' ')}
+                    data-points={q.points}
+                    data-order={i}
+                    lang={q.lang}
+                  >
+                    <h2>
+                      <button type="button" class="q-toggle" aria-expanded="false" aria-controls={id + '-body'}>
+                        <span class="q-n" data-n>Q{i + 1}</span>
+                        <span class="q-main">
+                          <span class="q-title">{plainTitle(q.title)}</span>
+                          <span class="q-tags">
+                            <span class="chip">{lesson?.data.title ?? q.topicId}</span>
+                            <span class="chip chip-outline">{levelLabel(q.level)}</span>
+                            {q.pool === 'interview' && <span class="chip chip-outline">{t(lang, 'questions.poolInterview')}</span>}
+                            <span class="chip chip-outline">{pointsLabel(q.points)}</span>
+                            <span class="chip" data-result hidden></span>
+                          </span>
+                        </span>
+                        <Icon name="chevron-down" size={20} class="chev" />
+                      </button>
+                    </h2>
+                    <div class="q-content" id={id + '-body'} hidden>
+                      {q.stemHtml && <div class="prose q-stem" set:html={q.stemHtml} />}
+                      <form class="q-form" data-form novalidate>
+                        {choice && (
+                          <fieldset class="opts">
+                            <legend class="sr-only">{plainTitle(q.title)}</legend>
+                            {q.options.map((option) => (
+                              <label class="opt" data-opt={option.key}>
+                                <input type={q.type === 'single' ? 'radio' : 'checkbox'} name={id + '-opt'} value={option.key} />
+                                <span class="opt-key" aria-hidden="true">{option.key}</span>
+                                <span class="opt-text" set:html={option.html} />
+                              </label>
+                            ))}
+                          </fieldset>
+                        )}
+                        {(q.type === 'numeric' || q.type === 'text') && (
+                          <label class="answer-field">
+                            <span class="sr-only">{t(lang, 'questions.yourAnswer')}</span>
+                            <input
+                              type="text"
+                              class="input"
+                              data-input
+                              autocomplete="off"
+                              spellcheck="false"
+                              inputmode={q.type === 'numeric' ? 'decimal' : undefined}
+                              placeholder={t(lang, 'questions.yourAnswer')}
+                            />
+                          </label>
+                        )}
+                        {q.type === 'output' && (
+                          <label class="answer-field">
+                            <span class="sr-only">{t(lang, 'questions.yourAnswer')}</span>
+                            <textarea class="input input-output" rows="4" data-input spellcheck="false" placeholder={t(lang, 'questions.outputPlaceholder')}></textarea>
+                          </label>
+                        )}
+                        <div class="q-actions">
+                          {q.type === 'open' ? (
+                            <button type="button" class="btn btn-sm" data-reveal>{t(lang, 'questions.showAnswer')}</button>
+                          ) : (
+                            <button type="submit" class="btn btn-sm btn-primary" data-check>{t(lang, 'questions.check')}</button>
+                          )}
+                          <button type="button" class="btn btn-sm" data-retry hidden>{t(lang, 'questions.tryAgain')}</button>
+                          <span class="q-feedback" data-feedback aria-live="polite"></span>
+                        </div>
+                      </form>
+                      <div class="q-answer" data-answer hidden>
+                        {explanation.body && <div class="prose" set:html={explanation.body} />}
+                        {q.type === 'open' && q.checklist.length > 0 && (
+                          <fieldset class="checklist">
+                            <legend class="sr-only">{t(lang, 'questions.checklistLegend')}</legend>
+                            {q.checklist.map((item) => (
+                              <label class="check">
+                                <input type="checkbox" value={item.id} data-check-item />
+                                <span class="check-text" set:html={item.html} />
+                                <span class="count">+{item.points}</span>
+                              </label>
+                            ))}
+                          </fieldset>
+                        )}
+                        {explanation.notes && <div class="prose" set:html={explanation.notes} />}
+                        {lesson?.data.hasBody && (
+                          <p class="q-lesson">
+                            {t(lang, 'questions.lesson')}: <a href={lessonUrl(lang, q.topicId)}>{lesson.data.title}</a>
+                          </p>
+                        )}
+                        {q.type === 'open' && (
+                          <div class="rate">
+                            {q.checklist.length > 0 ? (
+                              <button type="button" class="btn btn-sm btn-primary" data-save-checklist>{t(lang, 'questions.saveScore')}</button>
+                            ) : (
+                              <>
+                                <span class="rate-label">{t(lang, 'questions.didYouKnow')}</span>
+                                <button type="button" class="btn btn-sm" data-self="knew">{t(lang, 'questions.knew')}</button>
+                                <button type="button" class="btn btn-sm" data-self="again">{t(lang, 'questions.again')}</button>
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  </div>
+  <script type="application/json" id="questions-data" set:html={jsonForScript(scriptData)} />
+  <script>
+    import '../../../scripts/questions';
+  </script>
+</Base>
+
+<style>
+  .questions {
+    padding-top: 40px;
+    padding-bottom: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .q-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .q-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .q-intro h1 {
+    margin: 0;
+    font-size: 36px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  @media (max-width: 640px) {
+    .q-intro h1 {
+      font-size: 30px;
+    }
+  }
+  .q-intro p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+  .q-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .q-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 28px;
+  }
+  .filters {
+    flex: 1 1 240px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    padding: 0;
+  }
+  .field .field-label {
+    margin-bottom: 0;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .check-text {
+    flex: 1;
+  }
+  .count {
+    font-size: 12px;
+    color: var(--text-subtle);
+  }
+  .saved {
+    margin: 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-subtle);
+  }
+
+  .q-list {
+    flex: 999 1 600px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    margin-bottom: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+  }
+  .results-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .results h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 650;
+  }
+  .results-total,
+  .results-empty {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 16px 24px;
+    padding-top: 8px;
+  }
+  .results-group h3 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+  .results-group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .results-group :global(li) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    font-size: 13px;
+  }
+  .results-group :global(.row-label) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .results-group :global(.row-score) {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+  .results-group :global(.row-bar) {
+    grid-column: 1 / -1;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--border);
+    overflow: hidden;
+  }
+  .results-group :global(.row-bar > span) {
+    display: block;
+    height: 4px;
+    background: var(--success);
+  }
+  .link-btn {
+    border: 0;
+    background: none;
+    padding: 4px 0;
+    color: var(--accent);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .link-btn:hover {
+    text-decoration: underline;
+  }
+
+  .list-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .sort {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .select-sm {
+    height: 36px;
+    padding: 0 8px;
+  }
+  .q-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .q {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .q h2 {
+    margin: 0;
+    font-size: inherit;
+  }
+  .q-toggle {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px;
+    border: 0;
+    background: var(--bg);
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .q-toggle:hover {
+    background: var(--figure-bg);
+  }
+  .q-n {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-subtle);
+    padding-top: 2px;
+  }
+  .q-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .q-title {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .q-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .q-toggle :global(.chev) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--text-muted);
+    transition: transform 0.15s;
+  }
+  .q-toggle[aria-expanded='true'] :global(.chev) {
+    transform: rotate(180deg);
+  }
+  :global(.chip-wrong) {
+    background: var(--caution-bg);
+    color: var(--caution-title);
+  }
+
+  .q-content {
+    padding: 0 20px 20px 58px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  @media (max-width: 640px) {
+    .q-content {
+      padding-left: 20px;
+    }
+  }
+  .q-content :global(.prose) {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .q-content :global(.prose > :last-child) {
+    margin-bottom: 0;
+  }
+  .q-content :global(.footnotes) {
+    margin: 14px 0 0;
+  }
+  .q-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .opts {
+    gap: 8px;
+  }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    cursor: pointer;
+  }
+  .opt:hover {
+    border-color: var(--border-hover);
+  }
+  .opt input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    accent-color: var(--accent);
+  }
+  .opt-key {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-subtle);
+    padding-top: 1px;
+  }
+  .opt-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .opt-text :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: var(--chip);
+  }
+  .opt.is-correct {
+    border-color: var(--success);
+    background: var(--known-bg);
+  }
+  .opt.is-wrong {
+    border-color: var(--caution-title);
+    background: var(--caution-bg);
+  }
+  .answer-field {
+    display: block;
+  }
+  .input {
+    width: min(360px, 100%);
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+  }
+  .input-output {
+    width: 100%;
+    height: auto;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    line-height: 1.6;
+    resize: vertical;
+  }
+  .input:disabled,
+  .opt input:disabled {
+    cursor: default;
+  }
+  .q-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .q-feedback {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .q-feedback.is-ok {
+    color: var(--success);
+  }
+  .q-feedback.is-partial {
+    color: var(--review-text);
+  }
+  .q-feedback.is-bad {
+    color: var(--caution-title);
+  }
+  .q-answer {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 16px;
+    border-top: 1px solid var(--divider);
+  }
+  .checklist {
+    gap: 2px;
+  }
+  .checklist .check-text :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+  .q-lesson {
+    margin: 0;
+    font-size: 14px;
+  }
+  .rate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .rate-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+</style>

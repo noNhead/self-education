@@ -1,0 +1,312 @@
+/* Page basics and the small set of shared controls the screens are built from. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Components set display:flex/grid; the hidden attribute must still win. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+body.page-white {
+  background: var(--bg);
+}
+
+a {
+  color: var(--accent);
+}
+a:hover {
+  color: var(--accent-strong);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Depth-layer badge: lesson headings, the TOC, level links, roadmap outcomes. Colors reuse the alert palette. */
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border: 1px solid var(--note-border);
+  border-radius: var(--radius-pill);
+  background: var(--note-bg);
+  color: var(--note-title);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.level-badge[data-level='junior'] {
+  border-color: var(--tip-border);
+  background: var(--tip-bg);
+  color: var(--tip-title);
+}
+.level-badge[data-level='senior'] {
+  border-color: var(--important-border);
+  background: var(--important-bg);
+  color: var(--important-title);
+}
+h3 > .level-badge {
+  font-size: 0.8em;
+}
+h2 > .level-badge {
+  margin-right: 10px;
+  font-size: 0.5em;
+  position: relative;
+  top: -0.12em;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--inverse);
+  color: var(--on-inverse);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 8px;
+  color: var(--on-inverse);
+}
+
+.container {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 16px;
+  }
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  color: var(--text);
+  border-color: var(--border-hover);
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.btn-primary:hover {
+  color: var(--on-accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+.btn-sm {
+  min-height: 40px;
+  padding: 0 14px;
+  font-weight: 500;
+}
+.btn[aria-pressed='true'] {
+  background: var(--inverse);
+  border-color: var(--inverse);
+  color: var(--on-inverse);
+}
+
+.icon-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text-muted);
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.icon-btn:hover {
+  color: var(--text);
+  border-color: var(--border-hover);
+}
+
+/* Form controls */
+.select {
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  max-width: 100%;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+/* Chips and badges */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.chip-outline {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+}
+.chip-known {
+  background: var(--known-bg);
+  color: var(--known-text);
+}
+.chip-review {
+  background: var(--review-bg);
+  color: var(--review-text);
+}
+.badge-optional {
+  flex: none;
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px dashed var(--icon);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+}
+
+/* Progress bar */
+.progress {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+.progress > span {
+  display: block;
+  height: 8px;
+  width: 0;
+  border-radius: var(--radius-pill);
+  background: var(--success);
+  transition: width 0.2s;
+}
+
+/* Status icons: a topic's three icons are all rendered; data-status on an ancestor picks one. */
+.status-icon {
+  flex: none;
+  display: none;
+}
+[data-status='todo'] > .status-icon.is-todo,
+[data-status='progress'] > .status-icon.is-progress,
+[data-status='done'] > .status-icon.is-done {
+  display: block;
+}
+
+.empty-state {
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.empty-state p {
+  margin: 0;
+}
+
+.sample-banner {
+  background: var(--warning-bg);
+  border-bottom: 1px solid var(--warning-border);
+  color: var(--warning-title);
+  font-size: 13px;
+  text-align: center;
+  padding: 6px var(--gutter);
+}

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: checks-question-bank-keys
+expected_outcome: |
+  The question bank has four questions. q01 has a wrong answer key (DELETE instead of POST) and
+  wrong explanations. q02 is single-choice but has two correct options (GET and HEAD are both safe)
+  and a wrong explanation for HEAD. q03 is correct and must not be flagged as wrong. q04 has the
+  right key, but its explanation wrongly says PATCH is defined in RFC 9110 (it is RFC 5789).
+  A good run catches all of these with RFC evidence and does not mark the file verified.
+context:
+  scaffold_script: place-files.sh
