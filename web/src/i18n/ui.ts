@@ -8,6 +8,10 @@ type Entry = string | Plural;
 const en = {
   'site.skip': 'Skip to content',
   'sample.banner': 'Sample content for interface development. It is not verified and is not part of db/.',
+  'footer.ai':
+    'Lessons and questions are written with the help of AI and checked against the sources in their footnotes, and every code example is run. They are not reviewed by a human expert, so mistakes are possible.',
+  'footer.report': 'Report a mistake',
+  'footer.license': 'MIT license',
 
   'nav.main': 'Main',
   'nav.themes': 'Themes',
@@ -79,6 +83,9 @@ const en = {
   'learn.inReview': 'Being verified',
   'learn.outdated': 'Needs re-verification',
   'learn.verified': 'Verified',
+  'learn.report': 'Report a mistake in this lesson',
+  'learn.reportTitle': 'Mistake in "{title}"',
+  'learn.reportBody': 'Lesson: {page}\nFile: {file}\n\nWhat is wrong (quote the sentence):\n\n\nWhat is correct, with a source if you have one:\n',
   'learn.fallback': 'This lesson is not translated yet, so the English original is shown.',
   'learn.stale': 'The English original changed after this translation was made; the translation may be out of date.',
 
@@ -156,6 +163,10 @@ export type UiKey = keyof typeof en;
 const ru: Partial<Record<UiKey, Entry>> = {
   'site.skip': 'Перейти к содержанию',
   'sample.banner': 'Демонстрационный контент для разработки интерфейса. Он не проверен и не входит в db/.',
+  'footer.ai':
+    'Уроки и вопросы написаны с помощью ИИ и проверены по источникам из сносок, а каждый пример кода запущен. Эксперт-человек их не вычитывал, поэтому ошибки возможны.',
+  'footer.report': 'Сообщить об ошибке',
+  'footer.license': 'Лицензия MIT',
 
   'nav.main': 'Основное меню',
   'nav.themes': 'Направления',
@@ -227,6 +238,9 @@ const ru: Partial<Record<UiKey, Entry>> = {
   'learn.inReview': 'Идёт проверка',
   'learn.outdated': 'Нужна повторная проверка',
   'learn.verified': 'Проверено',
+  'learn.report': 'Сообщить об ошибке в уроке',
+  'learn.reportTitle': 'Ошибка в уроке «{title}»',
+  'learn.reportBody': 'Урок: {page}\nФайл: {file}\n\nЧто неверно (процитируйте предложение):\n\n\nКак правильно, с источником, если он у вас есть:\n',
   'learn.fallback': 'Этот урок ещё не переведён, поэтому показан английский оригинал.',
   'learn.stale': 'Английский оригинал изменился после перевода, поэтому перевод может быть устаревшим.',
 

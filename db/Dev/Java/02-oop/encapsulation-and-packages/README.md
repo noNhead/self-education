@@ -395,7 +395,7 @@ Output on JDK 17:
 read-only view
 ```
 
-The forged entry got in through the leaky getter. The view still "reads through" to the internal list, so later changes made by `Statement` itself are visible in it.[^unmodifiable-list] Copies and fully immutable objects are covered in the "Immutable objects" topic of this stage.
+The forged entry got in through the leaky getter. The view still "reads through" to the internal list, so later changes made by `Statement` itself are visible in it.[^unmodifiable-list] Copies and fully immutable objects are covered in [Immutable objects](../immutability/).
 
 ## Middle: packages as a design tool, and how access is checked
 

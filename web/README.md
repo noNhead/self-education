@@ -83,3 +83,24 @@ The Questions page grades answers in the browser with [`src/lib/grading.ts`](src
 1. Add the code to `LOCALES` in `src/config.ts`.
 2. Add its strings to `src/i18n/ui.ts`; any missing string falls back to English.
 3. Translate content as `README.<lang>.md` / `questions.<lang>.md` (see [content format](../docs/content-format.md)). Pages fall back to English per lesson and per question.
+
+## Publishing
+
+The site is published to GitHub Pages by [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) each time a GitHub release is published. Pushing to `main` does not change the public site; a release does. The workflow builds the public version (written lessons only) under the repository's Pages address, for example `https://<user>.github.io/<repo>/`.
+
+One-time setup, in the repository settings on GitHub:
+
+1. **Pages** → "Build and deployment" → Source: **GitHub Actions**.
+2. **Environments** → `github-pages` (created by step 1) → "Deployment branches and tags": add a **tag** rule `v*`. Without it the environment accepts only the default branch, and a release, which runs on its tag, is refused.
+
+To publish:
+
+```bash
+git push origin main
+```
+
+```bash
+gh release create v0.1.0 --generate-notes
+```
+
+or "Releases" → "Draft a new release" on GitHub with a new `v…` tag. The run shows under "Actions"; when it finishes, the site is live. To publish again without a new release, run the workflow by hand from "Actions" (it builds the branch or tag you pick).

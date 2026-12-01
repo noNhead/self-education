@@ -8,7 +8,7 @@ import { LOCALES, SAMPLE_CONTENT, SITE_NAME } from '../config';
 import { t } from '../i18n/ui';
 import { getNavData } from '../lib/content';
 import { jsonForScript } from '../lib/json';
-import { href, switchLanguage } from '../lib/urls';
+import { href, newIssueUrl, repoFileUrl, switchLanguage } from '../lib/urls';
 
 interface Props {
   lang: string;
@@ -22,6 +22,9 @@ interface Props {
 const { lang, title, description, active, track, white } = Astro.props;
 const nav = await getNavData(lang);
 const headerTrack = track ?? nav.defaultTrack;
+// The footer links to GitHub only when REPO_URL is set (the deploy workflow sets it).
+const reportHref = newIssueUrl();
+const licenseHref = repoFileUrl('LICENSE');
 const strings = {
   copy: t(lang, 'code.copy'),
   copied: t(lang, 'code.copied'),
@@ -62,6 +65,15 @@ const strings = {
     {SAMPLE_CONTENT && <div class="sample-banner">{t(lang, 'sample.banner')}</div>}
     <Header lang={lang} active={active} track={headerTrack} learnHref={headerTrack ? nav.tracks[headerTrack]?.learn : undefined} />
     <slot />
+    <footer class="site-footer">
+      <div class="container">
+        <p>{t(lang, 'footer.ai')}</p>
+        <p class="site-footer-links">
+          {reportHref && <a href={reportHref}>{t(lang, 'footer.report')}</a>}
+          {licenseHref ? <a href={licenseHref}>{t(lang, 'footer.license')}</a> : <span>{t(lang, 'footer.license')}</span>}
+        </p>
+      </div>
+    </footer>
     <script type="application/json" id="nav-data" set:html={jsonForScript({ ...nav, pageTrack: track ?? null, lang, lessonBase: href(lang, 'learn') })} />
     <script type="application/json" id="ui-strings" set:html={jsonForScript(strings)} />
     <script>

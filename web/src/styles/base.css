@@ -310,3 +310,22 @@ h2 > .level-badge {
   text-align: center;
   padding: 6px var(--gutter);
 }
+
+.site-footer {
+  margin-top: 64px;
+  padding: 24px 0 32px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-subtle);
+}
+.site-footer p {
+  margin: 0;
+  max-width: 72ch;
+}
+.site-footer .site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+}

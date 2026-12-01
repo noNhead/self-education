@@ -251,6 +251,10 @@ Source keys are listed under "Sources consulted". All accessed 2026-10-27. "Exec
 | — | whole file | ✅ FAITHFUL | — | — | No drift, additions or omissions found |
 
 
+## Later edits
+
+- 2026-10-28, wording only, no claim changed: README.ru.md now names the records lesson «Records, enums и sealed-типы», its Russian title (was «Records, перечисления и запечатанные типы»).
+
 ## Sources consulted
 
 All accessed 2026-10-27.
