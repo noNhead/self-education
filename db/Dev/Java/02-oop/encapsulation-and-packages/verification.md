@@ -317,6 +317,10 @@ Terms follow `docs/glossary/ru.md`. Added in this run (alphabetical, rows only):
 
 - «Tell, Don't Ask», The Java Tutorials and quoted error messages are kept in English, as names of sources and program output.
 
+## Later edits
+
+- 2026-10-28, link only, no claim changed: README.md and README.ru.md now link the mention of Immutable objects / «Неизменяемые объекты» to `../immutability/` (the topic was written that day). The sentence's content and its footnote are unchanged; the translation still matches the canonical sentence.
+
 ## Sources consulted
 
 All opened (downloaded and read) on 2026-10-26/27.

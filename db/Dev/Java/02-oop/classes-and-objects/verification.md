@@ -263,6 +263,10 @@ Blind solve: subagent with stems and options only, sources and JDK 17 runs, befo
 - Distractors stay exactly as wrong: checked `static-context-fix` (a), (d); `growing-listeners` (b) "не может освободить объекты, которые образуют цикл"; `escaped-quoter` (b) «с `volatile` вместо `final`»; `escape-analysis-facts` (d) «если он маленький».
 - Verdict: all items FAITHFUL.
 
+## Later edits
+
+- 2026-10-28, wording only, no claim changed: README.ru.md now names the records lesson «Records, enums и sealed-типы», its Russian title, and calls records «record-классы» as in `docs/glossary/ru.md` (was «Записи, перечисления и запечатанные типы»).
+
 ## Sources consulted
 
 All accessed 2026-10-26 (HTML downloaded and read; passages located by section anchor). Tier 1.

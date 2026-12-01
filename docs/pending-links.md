@@ -12,65 +12,6 @@ Each link is a promise: the target page must exist and cover what the linking se
 
 ## Pages to write
 
-### `Dev/Java/02-oop/interfaces-and-abstract-classes`: Interfaces and abstract classes (`java.oop.interfaces-and-abstract-classes`)
-
-- [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md:147](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md#L147): if you write no `extends` clause, the direct superclass is `Object`. A class can also implement any number of interfaces, which is the topic of **Interfaces and abstract classes**.
-- [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md:43](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md#L43): Если `extends` не написан, прямой суперкласс — `Object`. Кроме того, класс может реализовывать любое число интерфейсов — это тема урока **Интерфейсы и абстрактные классы**.
-
-### `Dev/Java/02-oop/equals-hashcode-tostring`: equals(), hashCode() and toString() (`java.oop.equals-hashcode-tostring`)
-
-- [db/Dev/Java/01-basics/arrays/README.md:558](../db/Dev/Java/01-basics/arrays/README.md#L558): Records are covered in Records, enums and sealed types, and `equals` and `hashCode` in general in **equals(), hashCode() and toString()**.
-- [db/Dev/Java/01-basics/arrays/README.ru.md:422](../db/Dev/Java/01-basics/arrays/README.ru.md#L422): Records разбираются в уроке Records, enums и sealed-типы, а `equals` и `hashCode` в целом — в уроке **equals(), hashCode() и toString()**.
-- [db/Dev/Java/01-basics/methods/README.md:757](../db/Dev/Java/01-basics/methods/README.md#L757): Accidental cycles: `toString`, `equals` or `hashCode` that follow references both ways, for example a customer that prints its orders and orders that print their customer (see **equals, hashCode and toString**).
-- [db/Dev/Java/01-basics/methods/README.ru.md:682](../db/Dev/Java/01-basics/methods/README.ru.md#L682): Случайные циклы: `toString`, `equals` или `hashCode`, которые проходят по ссылкам в обе стороны, например клиент печатает свои заказы, а заказы печатают своего клиента (см. **equals, hashCode и toString**).
-- [db/Dev/Java/02-oop/classes-and-objects/README.md:363](../db/Dev/Java/02-oop/classes-and-objects/README.md#L363): … `Customer` does not override `equals`, and the `equals` of `Object` returns `true` only when both references refer to the same object. Defining equality by value is the topic of **equals(), hashCode() and toString()**.
-- [db/Dev/Java/02-oop/classes-and-objects/README.ru.md:255](../db/Dev/Java/02-oop/classes-and-objects/README.ru.md#L255): … `equals`, а `equals` из `Object` возвращает `true`, только когда обе ссылки указывают на один и тот же объект. Как определить равенство по значению, рассказывает урок **equals(), hashCode() и toString()**.
-- [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md:291](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md#L291): … a class overrides it, `toString` returns the class name, `@` and the hash code in hexadecimal. How to override `equals`, `hashCode` and `toString` correctly is the topic of **equals(), hashCode() and toString()**.
-- [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md:746](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md#L746): … a `contains` that is `false` for an element that "is there", a `put` that adds a second entry) come from the contract of `equals`, which is why the **equals(), hashCode() and toString()** lesson treats it in depth.
-- [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md:187](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md#L187): … не переопределяет `toString`, он возвращает имя класса, `@` и хеш-код в шестнадцатеричной записи. Как правильно переопределять `equals`, `hashCode` и `toString`, разобрано в уроке **equals(), hashCode() и toString()**.
-- [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md:642](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md#L642): … дубликат, `contains`, возвращающий `false` для элемента, который «там есть», `put`, добавляющий вторую запись) происходят из контракта `equals`, поэтому урок **equals(), hashCode() и toString()** разбирает его подробно.
-
-### `Dev/Java/02-oop/records-enums-sealed`: Records, enums and sealed types (`java.oop.records-enums-sealed`)
-
-- [db/Dev/Java/01-basics/arrays/README.md:558](../db/Dev/Java/01-basics/arrays/README.md#L558): … by content, it needs its own `equals` and `hashCode` built on `Arrays.equals` and `Arrays.hashCode`. Records are covered in **Records, enums and sealed types**, and `equals` and `hashCode` in general in equals(), …
-- [db/Dev/Java/01-basics/arrays/README.ru.md:422](../db/Dev/Java/01-basics/arrays/README.ru.md#L422): … содержимому, ему нужны собственные `equals` и `hashCode` на основе `Arrays.equals` и `Arrays.hashCode`. Records разбираются в уроке **Records, enums и sealed-типы**, а `equals` и `hashCode` в целом — в уроке equals(), …
-- [db/Dev/Java/02-oop/classes-and-objects/README.md:564](../db/Dev/Java/02-oop/classes-and-objects/README.md#L564): … record classes and member interfaces are implicitly `static`, and so are local enum and record classes, so none of them is an inner class. Records and enums have their own lesson, **Records, enums and sealed types**.
-- [db/Dev/Java/02-oop/classes-and-objects/README.ru.md:456](../db/Dev/Java/02-oop/classes-and-objects/README.ru.md#L456): … и интерфейсы-члены неявно `static`, как и локальные enum- и record-классы, поэтому ни один из них не является внутренним классом. У записей и перечислений есть свой урок: **Записи, перечисления и запечатанные типы**.
-- [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md:376](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md#L376): … methods called from constructors should generally be `final`. Between "anyone may extend" and `final` there is `sealed`, which lists the permitted direct subclasses; it is covered in **Records, enums and sealed types**.
-- [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md:272](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md#L272): … как правило, следует объявлять `final`. Между «расширять может кто угодно» и `final` есть `sealed`, который перечисляет разрешённые прямые подклассы; он разобран в уроке **Records, перечисления и запечатанные типы**.
-
-### `Dev/Java/02-oop/immutability`: Immutable objects (`java.oop.immutability`)
-
-- [db/Dev/Java/01-basics/variables-and-types/README.md:251](../db/Dev/Java/01-basics/variables-and-types/README.md#L251): A `final` reference always refers to the same object, but the object itself can still change. Making the object unchangeable is the topic of **Immutable objects**.
-- [db/Dev/Java/01-basics/variables-and-types/README.ru.md:160](../db/Dev/Java/01-basics/variables-and-types/README.ru.md#L160): `final`-ссылка всегда ссылается на один и тот же объект, но сам объект по-прежнему может меняться. Как сделать объект неизменяемым — тема урока **Неизменяемые объекты**.
-- [db/Dev/Java/02-oop/classes-and-objects/README.md:217](../db/Dev/Java/02-oop/classes-and-objects/README.md#L217): … because the constructor it calls does. A `final` field that holds a reference always refers to the same object, but that object can still change; making whole objects unchangeable is the topic of **Immutable objects**.
-- [db/Dev/Java/02-oop/classes-and-objects/README.ru.md:109](../db/Dev/Java/02-oop/classes-and-objects/README.ru.md#L109): … вызываемый им конструктор. `final`-поле со ссылкой всегда ссылается на один и тот же объект, но сам объект по-прежнему может меняться; как сделать неизменяемым весь объект, рассказывает урок **Неизменяемые объекты**.
-
-### `Dev/Java/02-oop/solid`: Design principles: SOLID (`java.oop.solid`)
-
-- [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md:746](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md#L746): … a `put` that adds a second entry) come from the contract of `equals`, which is why the equals(), hashCode() and toString() lesson treats it in depth. **SOLID** covers the Liskov substitution principle as a design rule.
-- [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md:642](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md#L642): … есть», `put`, добавляющий вторую запись) происходят из контракта `equals`, поэтому урок equals(), hashCode() и toString() разбирает его подробно. Урок **SOLID** рассматривает принцип подстановки Лисков как правило …
-
-### `Dev/Java/03-core-apis/generics`: Generics (`java.core-apis.generics`)
-
-- [db/Dev/Java/01-basics/arrays/README.md:639](../db/Dev/Java/01-basics/arrays/README.md#L639): This is also why `new T[10]` and `new List<String>[3]` are compile-time errors: the run-time store check needs a reifiable component type. The reasons and the workarounds are in **Generics**.
-- [db/Dev/Java/01-basics/arrays/README.ru.md:503](../db/Dev/Java/01-basics/arrays/README.ru.md#L503): По этой же причине `new T[10]` и `new List<String>[3]` — ошибки компиляции: проверке записи во время выполнения нужен материализуемый (reifiable) тип компонентов. Причины и обходные пути — в уроке **Generics**.
-
-### `Dev/Java/03-core-apis/collections`: Collections: List, Set, Map and Queue (`java.core-apis.collections`)
-
-- [db/Dev/Java/01-basics/arrays/README.md:707](../db/Dev/Java/01-basics/arrays/README.md#L707): … unmodifiable, and its element type is checked by the compiler), and anything you want to process with the collections and streams APIs. The **Collections** topic goes further, and How HashMap, ArrayList and TreeMap …
-- [db/Dev/Java/01-basics/arrays/README.ru.md:571](../db/Dev/Java/01-basics/arrays/README.ru.md#L571): … можно сделать немодифицируемым, а тип его элементов проверяет компилятор), и для всего, что вы хотите обрабатывать API коллекций и стримов. Тема **Коллекции** идёт дальше, а Как устроены HashMap, ArrayList и TreeMap …
-
-### `Dev/Java/03-core-apis/collections-internals`: How HashMap, ArrayList and TreeMap work (`java.core-apis.collections-internals`)
-
-- [db/Dev/Java/01-basics/arrays/README.md:707](../db/Dev/Java/01-basics/arrays/README.md#L707): The Collections topic goes further, and **How HashMap, ArrayList and TreeMap work** shows how `ArrayList` grows its array.
-- [db/Dev/Java/01-basics/arrays/README.ru.md:571](../db/Dev/Java/01-basics/arrays/README.ru.md#L571): Тема Коллекции идёт дальше, а **Как устроены HashMap, ArrayList и TreeMap** показывает, как `ArrayList` увеличивает свой массив.
-
-### `Dev/Java/03-core-apis/lambdas-and-streams`: Lambdas, functional interfaces and streams (`java.core-apis.lambdas-and-streams`)
-
-- [db/Dev/Java/02-oop/classes-and-objects/README.md:698](../db/Dev/Java/02-oop/classes-and-objects/README.md#L698): the enclosing object is `Outer.this`. In a lambda body, `this` means the same as in the surrounding code. Lambdas are covered in **Lambdas, functional interfaces and streams**.
-- [db/Dev/Java/02-oop/classes-and-objects/README.ru.md:590](../db/Dev/Java/02-oop/classes-and-objects/README.ru.md#L590): объемлющий объект — это `Outer.this`. В теле лямбды `this` означает то же, что и в окружающем коде. Лямбды разобраны в уроке **Лямбды, функциональные интерфейсы и стримы**.
-
 ### `Dev/Java/03-core-apis/bigdecimal-and-money`: Numbers and money: BigDecimal and rounding (`java.core-apis.bigdecimal-and-money`)
 
 - [db/Dev/Java/01-basics/operators-and-control-flow/README.md:169](../db/Dev/Java/01-basics/operators-and-control-flow/README.md#L169): Why money should not be a `double`, and how to round it, is the topic of **Numbers and money: BigDecimal**.
@@ -81,6 +22,21 @@ Each link is a promise: the target page must exist and cover what the linking se
 - [db/Dev/Java/01-basics/variables-and-types/README.md:533](../db/Dev/Java/01-basics/variables-and-types/README.md#L533): … can pass 21 million units, and then an `int` sum overflows silently, usually to a negative number. Fractions of a cent, currencies with three decimal places and rounding rules are the territory of **`BigDecimal`**.
 - [db/Dev/Java/01-basics/variables-and-types/README.ru.md:195](../db/Dev/Java/01-basics/variables-and-types/README.ru.md#L195): Поэтому `double` плохо подходит для денег. Урок этапа 03 **Числа и деньги** разбирает `BigDecimal` и округление.
 - [db/Dev/Java/01-basics/variables-and-types/README.ru.md:442](../db/Dev/Java/01-basics/variables-and-types/README.ru.md#L442): … платежей может превысить 21 миллион единиц, и тогда сумма в `int` тихо переполнится, обычно в отрицательное число. Доли цента, валюты с тремя знаками после запятой и правила округления — территория **`BigDecimal`**.
+- [db/Dev/Java/02-oop/equals-hashcode-tostring/README.md:614](../db/Dev/Java/02-oop/equals-hashcode-tostring/README.md#L614): … the scale in the constructor (for example with `setScale` to the currency's number of decimal places) so that `equals` compares like with like; **Numbers and money: BigDecimal and rounding** covers the details.
+- [db/Dev/Java/02-oop/equals-hashcode-tostring/README.ru.md:522](../db/Dev/Java/02-oop/equals-hashcode-tostring/README.ru.md#L522): … нормализуйте масштаб в конструкторе (например, через `setScale` до числа знаков после запятой у валюты), чтобы `equals` сравнивал сопоставимые значения; подробности — в уроке **Числа и деньги: BigDecimal и округление**.
+- [db/Dev/Java/02-oop/immutability/README.md:712](../db/Dev/Java/02-oop/immutability/README.md#L712): … has no public constructor: there is never more than one `Currency` instance for a given currency, obtained with `getInstance`. Rounding rules and money arithmetic are in **Numbers and money: BigDecimal and rounding**.
+- [db/Dev/Java/02-oop/immutability/README.ru.md:627](../db/Dev/Java/02-oop/immutability/README.ru.md#L627): … конструктора: для каждой валюты существует не более одного экземпляра `Currency`, который получают через `getInstance`. Правила округления и денежная арифметика — в уроке **Числа и деньги: BigDecimal и округление**.
+- [db/Dev/Java/02-oop/records-enums-sealed/README.md:188](../db/Dev/Java/02-oop/records-enums-sealed/README.md#L188): How real systems represent money and rounding is the topic of **Numbers and money: BigDecimal and rounding**.
+- [db/Dev/Java/02-oop/records-enums-sealed/README.ru.md:98](../db/Dev/Java/02-oop/records-enums-sealed/README.ru.md#L98): Как реальные системы представляют деньги и округление, разбирает урок **Числа и деньги: BigDecimal и округление**.
+- [db/Dev/Java/03-core-apis/generics/README.md:948](../db/Dev/Java/03-core-apis/generics/README.md#L948): how to do that with `BigDecimal` is the topic of **Numbers and money**.
+- [db/Dev/Java/03-core-apis/generics/README.ru.md:863](../db/Dev/Java/03-core-apis/generics/README.ru.md#L863): как это сделать с `BigDecimal` — тема урока **Числа и деньги**.
+- [db/Dev/Java/03-core-apis/lambdas-and-streams/README.md:1262](../db/Dev/Java/03-core-apis/lambdas-and-streams/README.md#L1262): … money amounts have. `Collectors.reducing(identity, mapper, op)` does the same job as a downstream collector of `groupingBy`. Rounding and currency rules are the topic of **Numbers and money: BigDecimal and rounding**.
+- [db/Dev/Java/03-core-apis/lambdas-and-streams/README.ru.md:1185](../db/Dev/Java/03-core-apis/lambdas-and-streams/README.ru.md#L1185): … денежных сумм он именно такой. `Collectors.reducing(identity, mapper, op)` делает ту же работу как нижестоящий коллектор `groupingBy`. Правила округления и валют — тема урока **Числа и деньги: BigDecimal и округление**.
+
+### `Dev/Java/03-core-apis/date-and-time`: Date and time: java.time and time zones (`java.core-apis.date-and-time`)
+
+- [db/Dev/Java/02-oop/immutability/README.md:601](../db/Dev/Java/02-oop/immutability/README.md#L601): Replace mutable types with immutable ones where possible: `Instant` instead of `Date`. **Date and time** covers `java.time`.
+- [db/Dev/Java/02-oop/immutability/README.ru.md:516](../db/Dev/Java/02-oop/immutability/README.ru.md#L516): Заменяйте изменяемые типы неизменяемыми, где это возможно: `Instant` вместо `Date`. **Дата и время** разбирает `java.time`.
 
 ### `Dev/Java/03-core-apis/pattern-matching`: Pattern matching: instanceof, switch and records (`java.core-apis.pattern-matching`)
 
@@ -88,6 +44,15 @@ Each link is a promise: the target page must exist and cover what the linking se
 - [db/Dev/Java/01-basics/operators-and-control-flow/README.ru.md:256](../db/Dev/Java/01-basics/operators-and-control-flow/README.ru.md#L256): … `Integer`, `String` или enum. Java 21 принимает также любой ссылочный тип — для сопоставления с образцом, которому посвящена тема **Сопоставление с образцом**. Селектор типа `long`, `float`, `double` или `boolean` не …
 - [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md:354](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md#L354): `p instanceof CardPayment c` is the pattern matching form, final since Java 16: when it is `true`, it also declares `c` and assigns it. Patterns in depth are in **Pattern matching**.
 - [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md:250](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md#L250): … сопоставления с образцом (pattern matching), окончательная начиная с Java 16: когда результат `true`, она ещё и объявляет `c` и присваивает ей значение. Образцы подробно разобраны в уроке **Сопоставление с образцом**.
+- [db/Dev/Java/02-oop/records-enums-sealed/README.md:496](../db/Dev/Java/02-oop/records-enums-sealed/README.md#L496): … kind of result is added to `permits`, the compiler lists every switch that does not handle it yet. Type patterns, record patterns (`case Approved(var code, var amount)`) and guards are the topic of **Pattern matching**.
+- [db/Dev/Java/02-oop/records-enums-sealed/README.ru.md:406](../db/Dev/Java/02-oop/records-enums-sealed/README.ru.md#L406): … компилятор перечисляет все switch, которые её ещё не обрабатывают. Образцы типа (type patterns), образцы record (`case Approved(var code, var amount)`) и охранные условия — тема урока **Сопоставление с образцом**.
+- [db/Dev/Java/03-core-apis/generics/README.md:583](../db/Dev/Java/03-core-apis/generics/README.md#L583): The last line uses a type pattern, final since Java 16; pattern matching is the topic of **Pattern matching**.
+- [db/Dev/Java/03-core-apis/generics/README.ru.md:498](../db/Dev/Java/03-core-apis/generics/README.ru.md#L498): В последней строке используется образец типа (type pattern), окончательный начиная с Java 16; сопоставление с образцом — тема урока **Сопоставление с образцом**.
+
+### `Dev/Java/03-core-apis/files-and-io`: Files and I/O (`java.core-apis.files-and-io`)
+
+- [db/Dev/Java/03-core-apis/exceptions/README.md:482](../db/Dev/Java/03-core-apis/exceptions/README.md#L482): … a file or otherwise recovering resources. The first statement has no `catch` and no `finally`, which only a try-with-resources statement may omit. Real I/O classes and `IOException` are the topic of **Files and I/O**.
+- [db/Dev/Java/03-core-apis/exceptions/README.ru.md:369](../db/Dev/Java/03-core-apis/exceptions/README.ru.md#L369): … или иначе освобождаются ресурсы. У первого оператора нет ни `catch`, ни `finally`, что разрешено только оператору try-with-resources. Настоящие классы ввода-вывода и `IOException` — тема урока **Файлы и ввод-вывод**.
 
 ### `Dev/Java/04-algorithms/sorting-and-searching`: Sorting and binary search (`java.algorithms.sorting-and-searching`)
 
@@ -98,6 +63,77 @@ Each link is a promise: the target page must exist and cover what the linking se
 
 - [db/Dev/Java/01-basics/methods/README.md:910](../db/Dev/Java/01-basics/methods/README.md#L910): Stacks, queues and their uses are covered in **Stacks, queues and heaps**.
 - [db/Dev/Java/01-basics/methods/README.ru.md:835](../db/Dev/Java/01-basics/methods/README.ru.md#L835): Стеки, очереди и их применение разбираются в уроке **Стеки, очереди и кучи**.
+- [db/Dev/Java/03-core-apis/collections/README.md:331](../db/Dev/Java/03-core-apis/collections/README.md#L331): … its least element first, but its iterator, and so its `toString`, is not guaranteed to follow any order: the third line shows the internal order on JDK 17. **Stacks, queues and heaps** uses these classes in algorithms.
+- [db/Dev/Java/03-core-apis/collections/README.ru.md:254](../db/Dev/Java/03-core-apis/collections/README.ru.md#L254): … элемент, но его итератор, а значит и `toString`, не обязан следовать какому-либо порядку: третья строка показывает внутренний порядок на JDK 17. Урок **Стеки, очереди и кучи** использует эти классы в алгоритмах.
+
+### `Dev/Java/04-algorithms/trees-and-graphs`: Trees and graphs (`java.algorithms.trees-and-graphs`)
+
+- [db/Dev/Java/03-core-apis/collections-internals/README.md:424](../db/Dev/Java/03-core-apis/collections-internals/README.md#L424): the comment says the bins are "structured similarly to those in java.util.TreeMap". How red-black trees stay balanced is in **Trees and graphs**.
+- [db/Dev/Java/03-core-apis/collections-internals/README.ru.md:343](../db/Dev/Java/03-core-apis/collections-internals/README.ru.md#L343): … говорит, что корзины «устроены аналогично корзинам в java.util.TreeMap» («structured similarly to those in java.util.TreeMap»). Как красно-чёрные деревья сохраняют баланс, разобрано в уроке **Деревья и графы**.
+
+### `Dev/Java/05-tooling/junit`: Unit testing with JUnit 5 (`java.tooling.junit`)
+
+- [db/Dev/Java/02-oop/solid/README.md:779](../db/Dev/Java/02-oop/solid/README.md#L779): … from use". In `Providers.java` the test double for `Refunds` is a single lambda, because `Refunds` is a functional interface. For writing such tests, see **Unit testing with JUnit 5** and Test doubles with Mockito.
+- [db/Dev/Java/02-oop/solid/README.ru.md:619](../db/Dev/Java/02-oop/solid/README.ru.md#L619): … В `Providers.java` тестовый дублёр для `Refunds` — одна лямбда, потому что `Refunds` — функциональный интерфейс. О том, как писать такие тесты, см. **Модульное тестирование с JUnit 5** и Тестовые дублёры с Mockito.
+
+### `Dev/Java/05-tooling/mockito`: Test doubles with Mockito (`java.tooling.mockito`)
+
+- [db/Dev/Java/02-oop/interfaces-and-abstract-classes/README.md:846](../db/Dev/Java/02-oop/interfaces-and-abstract-classes/README.md#L846): … database that sits in memory among the adapters of a database port. Frameworks automate this wiring (Spring core: IoC and dependency injection), and libraries generate test doubles (**Test doubles with Mockito**).
+- [db/Dev/Java/02-oop/interfaces-and-abstract-classes/README.ru.md:754](../db/Dev/Java/02-oop/interfaces-and-abstract-classes/README.ru.md#L754): … в памяти, среди адаптеров порта базы данных. Фреймворки автоматизируют это связывание (Spring core: IoC и внедрение зависимостей), а библиотеки генерируют тестовые дублёры (test doubles; **Тестовые дублёры с Mockito**).
+- [db/Dev/Java/02-oop/solid/README.md:663](../db/Dev/Java/02-oop/solid/README.md#L663): a port with several adapters, as in Interfaces and abstract classes, is the case where an interface has them. For test doubles in practice, see **Test doubles with Mockito**.
+- [db/Dev/Java/02-oop/solid/README.md:779](../db/Dev/Java/02-oop/solid/README.md#L779): … from use". In `Providers.java` the test double for `Refunds` is a single lambda, because `Refunds` is a functional interface. For writing such tests, see Unit testing with JUnit 5 and **Test doubles with Mockito**.
+- [db/Dev/Java/02-oop/solid/README.ru.md:503](../db/Dev/Java/02-oop/solid/README.ru.md#L503): порт с несколькими адаптерами, как в уроке Интерфейсы и абстрактные классы, — это как раз случай, когда они есть. О тестовых дублёрах на практике см. **Тестовые дублёры с Mockito**.
+- [db/Dev/Java/02-oop/solid/README.ru.md:619](../db/Dev/Java/02-oop/solid/README.ru.md#L619): Модульное тестирование с JUnit 5 и **Тестовые дублёры с Mockito**.
+
+### `Dev/Java/05-tooling/debugging-and-logging`: Debugging and logging (`java.tooling.debugging-and-logging`)
+
+- [db/Dev/Java/03-core-apis/exceptions/README.md:371](../db/Dev/Java/03-core-apis/exceptions/README.md#L371): reading traces in production logs is the topic of **Debugging and logging**.
+- [db/Dev/Java/03-core-apis/exceptions/README.md:1003](../db/Dev/Java/03-core-apis/exceptions/README.md#L1003): How to log exceptions, with which levels and context, is the topic of **Debugging and logging**.
+- [db/Dev/Java/03-core-apis/exceptions/README.ru.md:258](../db/Dev/Java/03-core-apis/exceptions/README.ru.md#L258): чтение трассировок в логах продакшена — тема урока **Отладка и логирование**.
+- [db/Dev/Java/03-core-apis/exceptions/README.ru.md:890](../db/Dev/Java/03-core-apis/exceptions/README.ru.md#L890): Как логировать исключения, с какими уровнями и контекстом, — тема урока **Отладка и логирование**.
+
+### `Dev/Java/06-databases/jpa-and-hibernate`: JPA and Hibernate (`java.databases.jpa-and-hibernate`)
+
+- [db/Dev/Java/02-oop/equals-hashcode-tostring/README.md:807](../db/Dev/Java/02-oop/equals-hashcode-tostring/README.md#L807): the guide's examples use `instanceof`. **JPA and Hibernate** goes deeper into sessions and proxies.
+- [db/Dev/Java/02-oop/equals-hashcode-tostring/README.ru.md:715](../db/Dev/Java/02-oop/equals-hashcode-tostring/README.ru.md#L715): в примерах руководства используется `instanceof`. Урок **JPA и Hibernate** подробнее разбирает сессии и прокси.
+- [db/Dev/Java/02-oop/records-enums-sealed/README.md:1087](../db/Dev/Java/02-oop/records-enums-sealed/README.md#L1087): a record is equal to any record with the same components. A service can keep an entity for the table and records for what goes in and out, with a mapping between them (**JPA and Hibernate**).
+- [db/Dev/Java/02-oop/records-enums-sealed/README.ru.md:997](../db/Dev/Java/02-oop/records-enums-sealed/README.ru.md#L997): record равен любому record с теми же компонентами. Сервис может держать сущность для таблицы и record для того, что входит и выходит, с отображением между ними (**JPA и Hibernate**).
+
+### `Dev/Java/06-databases/migrations`: Schema migrations with Flyway or Liquibase (`java.databases.migrations`)
+
+- [db/Dev/Java/02-oop/records-enums-sealed/README.md:938](../db/Dev/Java/02-oop/records-enums-sealed/README.md#L938): … Javadoc says it is designed for situations "where correctness depends on getting the exact name, which will not vary from release to release"; storing names makes every rename a data migration (**Database migrations**).
+- [db/Dev/Java/02-oop/records-enums-sealed/README.ru.md:848](../db/Dev/Java/02-oop/records-enums-sealed/README.ru.md#L848): … для ситуаций, «где корректность зависит от получения точного имени, которое не будет меняться от релиза к релизу»; если хранить имена, каждое переименование становится миграцией данных (**Миграции базы данных**).
+
+### `Dev/Java/07-spring/spring-core`: Spring core: IoC and dependency injection (`java.spring.spring-core`)
+
+- [db/Dev/Java/02-oop/interfaces-and-abstract-classes/README.md:846](../db/Dev/Java/02-oop/interfaces-and-abstract-classes/README.md#L846): … to a "mock" database that sits in memory among the adapters of a database port. Frameworks automate this wiring (**Spring core: IoC and dependency injection**), and libraries generate test doubles (Test doubles with …
+- [db/Dev/Java/02-oop/interfaces-and-abstract-classes/README.ru.md:754](../db/Dev/Java/02-oop/interfaces-and-abstract-classes/README.ru.md#L754): … данных, которая находится в памяти, среди адаптеров порта базы данных. Фреймворки автоматизируют это связывание (**Spring core: IoC и внедрение зависимостей**), а библиотеки генерируют тестовые дублёры (test doubles; …
+- [db/Dev/Java/02-oop/solid/README.md:777](../db/Dev/Java/02-oop/solid/README.md#L777): … "lets you implement application components as immutable objects and ensures that required dependencies are not `null`". How Spring finds and creates beans is the topic of **Spring core: IoC and dependency injection**.
+- [db/Dev/Java/02-oop/solid/README.ru.md:617](../db/Dev/Java/02-oop/solid/README.ru.md#L617): … компоненты приложения как неизменяемые объекты и гарантирует, что обязательные зависимости не равны `null`»). Как Spring находит и создаёт бины, разбирает урок **Spring core: IoC и внедрение зависимостей**.
+
+### `Dev/Java/07-spring/spring-mvc`: REST controllers, validation and errors (`java.spring.spring-mvc`)
+
+- [db/Dev/Java/03-core-apis/exceptions/README.md:961](../db/Dev/Java/03-core-apis/exceptions/README.md#L961): Mapping these exceptions to HTTP status codes and an error response format happens at the web boundary, which is the topic of **Spring MVC** and API contracts.
+- [db/Dev/Java/03-core-apis/exceptions/README.ru.md:848](../db/Dev/Java/03-core-apis/exceptions/README.ru.md#L848): Сопоставление этих исключений с кодами состояния HTTP и форматом ответа об ошибке происходит на веб-границе, это тема уроков **Spring MVC** и Контракты API.
+
+### `Dev/Java/07-spring/spring-transactions`: Transactions in Spring: @Transactional (`java.spring.spring-transactions`)
+
+- [db/Dev/Java/03-core-apis/exceptions/questions.md:609](../db/Dev/Java/03-core-apis/exceptions/questions.md#L609): … only for unchecked exceptions (and `Error`s), and checked exceptions thrown from a transactional method do not result in a rollback unless rollback rules say so. Rollback rules are covered in **Spring transactions**.
+- [db/Dev/Java/03-core-apis/exceptions/questions.ru.md:448](../db/Dev/Java/03-core-apis/exceptions/questions.ru.md#L448): … исключениях (и `Error`), а проверяемые исключения, выброшенные из транзакционного метода, не приводят к откату, если этого не требуют правила отката. Правила отката разобраны в уроке **Транзакции в Spring**.
+- [db/Dev/Java/03-core-apis/exceptions/README.md:1005](../db/Dev/Java/03-core-apis/exceptions/README.md#L1005): … unless a rollback rule says so. A checked `PaymentDeclinedException` thrown after a ledger update in the same transaction therefore commits that update by default. Rollback rules are covered in **Spring transactions**.
+- [db/Dev/Java/03-core-apis/exceptions/README.ru.md:892](../db/Dev/Java/03-core-apis/exceptions/README.ru.md#L892): … отката. Поэтому проверяемое `PaymentDeclinedException`, выброшенное после обновления журнала проводок в той же транзакции, по умолчанию фиксирует это обновление. Правила отката разобраны в уроке **Транзакции в Spring**.
+
+### `Dev/Java/07-spring/api-contracts`: API contracts: OpenAPI and versioning (`java.spring.api-contracts`)
+
+- [db/Dev/Java/02-oop/records-enums-sealed/README.md:1077](../db/Dev/Java/02-oop/records-enums-sealed/README.md#L1077): A reader that maps unknown values to an explicit "unknown" case, like `fromCode` above, keeps working; one that calls `valueOf` fails (**API contracts: OpenAPI and versioning**).
+- [db/Dev/Java/02-oop/records-enums-sealed/README.ru.md:987](../db/Dev/Java/02-oop/records-enums-sealed/README.ru.md#L987): Читатель, который отображает неизвестные значения в явный случай «неизвестно», как `fromCode` выше, продолжает работать; тот, что вызывает `valueOf`, падает (**Контракты API: OpenAPI и версионирование**).
+- [db/Dev/Java/03-core-apis/exceptions/README.md:961](../db/Dev/Java/03-core-apis/exceptions/README.md#L961): Mapping these exceptions to HTTP status codes and an error response format happens at the web boundary, which is the topic of Spring MVC and **API contracts**.
+- [db/Dev/Java/03-core-apis/exceptions/README.ru.md:848](../db/Dev/Java/03-core-apis/exceptions/README.ru.md#L848): Сопоставление этих исключений с кодами состояния HTTP и форматом ответа об ошибке происходит на веб-границе, это тема уроков Spring MVC и **Контракты API**.
+
+### `Dev/Java/08-concurrency/threads`: Threads and their lifecycle (`java.concurrency.threads`)
+
+- [db/Dev/Java/03-core-apis/exceptions/README.md:1121](../db/Dev/Java/03-core-apis/exceptions/README.md#L1121): … same reason `AutoCloseable.close` implementations are strongly advised not to throw `InterruptedException`: if it were suppressed, runtime misbehaviour would be likely. Interruption in general is covered in **Threads**.
+- [db/Dev/Java/03-core-apis/exceptions/README.ru.md:1008](../db/Dev/Java/03-core-apis/exceptions/README.ru.md#L1008): … же причине реализациям `AutoCloseable.close` настоятельно советуют не выбрасывать `InterruptedException`: если бы оно было подавлено, вероятны сбои во время выполнения. Прерывание в целом разобрано в уроке **Потоки**.
 
 ### `Dev/Java/08-concurrency/java-memory-model`: The Java Memory Model (`java.concurrency.java-memory-model`)
 
@@ -105,11 +141,33 @@ Each link is a promise: the target page must exist and cover what the linking se
 - [db/Dev/Java/01-basics/arrays/README.ru.md:768](../db/Dev/Java/01-basics/arrays/README.ru.md#L768): Модель памяти, которая за этим стоит, и конкурентные коллекции — в уроках **Модель памяти Java** и Конкурентные коллекции и атомики.
 - [db/Dev/Java/01-basics/variables-and-types/README.md:653](../db/Dev/Java/01-basics/variables-and-types/README.md#L653): … shared 64-bit values `volatile` or synchronizing correctly. Making updates such as `balance += amount` safe between threads is a separate problem, covered by **the Java Memory Model** and the other stage 08 topics.
 - [db/Dev/Java/01-basics/variables-and-types/README.ru.md:562](../db/Dev/Java/01-basics/variables-and-types/README.ru.md#L562): … значения `volatile` или правильно синхронизировать программу. Сделать безопасными между потоками обновления вроде `balance += amount` — отдельная задача; её разбирают **модель памяти Java** и другие темы этапа 08.
+- [db/Dev/Java/02-oop/immutability/README.md:504](../db/Dev/Java/02-oop/immutability/README.md#L504): If an "immutable" object is occasionally seen with `null` or zero in a field that its constructor always sets, look for an escaping `this`. **The Java Memory Model** treats §17.5 in depth.
+- [db/Dev/Java/02-oop/immutability/README.ru.md:419](../db/Dev/Java/02-oop/immutability/README.ru.md#L419): Если «неизменяемый» объект изредка виден с `null` или нулём в поле, которое его конструктор всегда задаёт, ищите утечку `this`. **Модель памяти Java** разбирает §17.5 подробно.
+
+### `Dev/Java/08-concurrency/executors-and-futures`: Executors, thread pools and CompletableFuture (`java.concurrency.executors-and-futures`)
+
+- [db/Dev/Java/03-core-apis/lambdas-and-streams/README.md:1107](../db/Dev/Java/03-core-apis/lambdas-and-streams/README.md#L1107): … run in `ForkJoinPool.commonPool()`, unless its parallelism is below two. Work in a parallel stream competes with them for the same threads; **Executors, thread pools and CompletableFuture** covers dedicated executors.
+- [db/Dev/Java/03-core-apis/lambdas-and-streams/README.ru.md:1030](../db/Dev/Java/03-core-apis/lambdas-and-streams/README.ru.md#L1030): … если только его параллельность не ниже двух. Работа в параллельном стриме конкурирует с ними за одни и те же потоки; выделенные исполнители разбирает урок **Исполнители, пулы потоков и CompletableFuture**.
 
 ### `Dev/Java/08-concurrency/concurrent-collections`: Concurrent collections and atomics (`java.concurrency.concurrent-collections`)
 
 - [db/Dev/Java/01-basics/arrays/README.md:904](../db/Dev/Java/01-basics/arrays/README.md#L904): The memory model behind this, and the concurrent collections, are in the Java Memory Model and **Concurrent collections and atomics**.
 - [db/Dev/Java/01-basics/arrays/README.ru.md:768](../db/Dev/Java/01-basics/arrays/README.ru.md#L768): Модель памяти, которая за этим стоит, и конкурентные коллекции — в уроках Модель памяти Java и **Конкурентные коллекции и атомики**.
+- [db/Dev/Java/03-core-apis/collections/README.md:896](../db/Dev/Java/03-core-apis/collections/README.md#L896): How the concurrent collections work, and how to use their atomic operations, is the topic of **Concurrent collections and atomics**.
+- [db/Dev/Java/03-core-apis/collections/README.md:981](../db/Dev/Java/03-core-apis/collections/README.md#L981): … it correct with a single lock for every lookup, which the `java.util.concurrent` documentation describes as coming at the expense of poorer scalability. The alternatives are in **Concurrent collections and atomics**.
+- [db/Dev/Java/03-core-apis/collections/README.ru.md:819](../db/Dev/Java/03-core-apis/collections/README.ru.md#L819): Как устроены конкурентные коллекции и как пользоваться их атомарными операциями, разбирает урок **Конкурентные коллекции и атомики**.
+- [db/Dev/Java/03-core-apis/collections/README.ru.md:904](../db/Dev/Java/03-core-apis/collections/README.ru.md#L904): … обёртка делает его корректным ценой одной блокировки на каждый поиск, что документация `java.util.concurrent` описывает как плату худшей масштабируемостью. Альтернативы — в уроке **Конкурентные коллекции и атомики**.
+- [db/Dev/Java/03-core-apis/collections-internals/README.md:848](../db/Dev/Java/03-core-apis/collections-internals/README.md#L848): If several threads read and update the index, a `HashMap` is the wrong class: **Concurrent collections and atomics** covers `ConcurrentHashMap`, which uses tree bins too.
+- [db/Dev/Java/03-core-apis/collections-internals/README.ru.md:767](../db/Dev/Java/03-core-apis/collections-internals/README.ru.md#L767): Если индекс читают и обновляют несколько потоков, `HashMap` — неподходящий класс: урок **Конкурентные коллекции и атомики** разбирает `ConcurrentHashMap`, который тоже использует …
+- [db/Dev/Java/03-core-apis/lambdas-and-streams/README.md:1111](../db/Dev/Java/03-core-apis/lambdas-and-streams/README.md#L1111): … encounter order does not matter, `groupingByConcurrent` and `toConcurrentMap` can let all threads insert into one shared concurrent map, which may perform better. **Concurrent collections** covers `ConcurrentHashMap`.
+- [db/Dev/Java/03-core-apis/lambdas-and-streams/README.ru.md:1034](../db/Dev/Java/03-core-apis/lambdas-and-streams/README.ru.md#L1034): … `groupingByConcurrent` и `toConcurrentMap` могут позволить всем потокам вставлять в одну общую конкурентную map, что может работать быстрее. `ConcurrentHashMap` разбирает урок **Конкурентные коллекции и атомики**.
+
+### `Dev/Java/08-concurrency/thread-safe-design`: Designing thread-safe services (`java.concurrency.thread-safe-design`)
+
+- [db/Dev/Java/02-oop/immutability/README.md:552](../db/Dev/Java/02-oop/immutability/README.md#L552): the tutorial notes that this inconsistency is only possible for mutable objects. Designing whole services this way is the topic of **Designing thread-safe services**.
+- [db/Dev/Java/02-oop/immutability/README.md:868](../db/Dev/Java/02-oop/immutability/README.md#L868): … per second | `List.copyOf` copies every element on each update | a mutable structure confined to one thread or guarded by a lock, publishing immutable snapshots only when readers need them (**thread-safe design**) |
+- [db/Dev/Java/02-oop/immutability/README.ru.md:467](../db/Dev/Java/02-oop/immutability/README.ru.md#L467): учебник отмечает, что такая несогласованность возможна только для изменяемых объектов. Проектированию целых сервисов таким способом посвящён урок **Проектирование потокобезопасных сервисов**.
+- [db/Dev/Java/02-oop/immutability/README.ru.md:783](../db/Dev/Java/02-oop/immutability/README.ru.md#L783): … обновлении | изменяемая структура, ограниченная одним потоком или защищённая блокировкой, которая публикует неизменяемые снимки только тогда, когда они нужны читателям (**проектирование потокобезопасных сервисов**) |
 
 ### `Dev/Java/09-jvm/memory-areas`: JVM memory: heap, stack and metaspace (`java.jvm.memory-areas`)
 
@@ -119,11 +177,17 @@ Each link is a promise: the target page must exist and cover what the linking se
 - [db/Dev/Java/01-basics/variables-and-types/README.ru.md:545](../db/Dev/Java/01-basics/variables-and-types/README.ru.md#L545): Измеряйте до и после изменения; темы этапа 09 о **памяти JVM** и профилировании показывают, как это делать.
 - [db/Dev/Java/02-oop/classes-and-objects/README.md:369](../db/Dev/Java/02-oop/classes-and-objects/README.md#L369): How the heap and the stack are organized is the topic of **JVM memory**.
 - [db/Dev/Java/02-oop/classes-and-objects/README.ru.md:261](../db/Dev/Java/02-oop/classes-and-objects/README.ru.md#L261): Как устроены куча и стек, рассказывает урок **Память JVM**.
+- [db/Dev/Java/03-core-apis/collections-internals/README.md:838](../db/Dev/Java/03-core-apis/collections-internals/README.md#L838): The size of an object depends on its header and on whether references are compressed, which **JVM memory: heap, stack and metaspace** explains.
+- [db/Dev/Java/03-core-apis/collections-internals/README.ru.md:757](../db/Dev/Java/03-core-apis/collections-internals/README.ru.md#L757): Размер объекта зависит от его заголовка и от того, сжаты ли ссылки; это объясняет урок **Память JVM**.
+- [db/Dev/Java/03-core-apis/exceptions/README.md:1128](../db/Dev/Java/03-core-apis/exceptions/README.md#L1128): both are off by default. Memory problems are the topic of **Memory areas**.
+- [db/Dev/Java/03-core-apis/exceptions/README.ru.md:1015](../db/Dev/Java/03-core-apis/exceptions/README.ru.md#L1015): оба выключены по умолчанию. Проблемы с памятью — тема урока **Память JVM**.
 
 ### `Dev/Java/09-jvm/garbage-collection`: Garbage collection and choosing a collector (`java.jvm.garbage-collection`)
 
 - [db/Dev/Java/01-basics/arrays/README.md:869](../db/Dev/Java/01-basics/arrays/README.md#L869): … or increase the heap. In code, the first option means for example writing a large export in chunks instead of building it in one giant `byte[]`. Collector choice and tuning are in **Garbage collection**.
 - [db/Dev/Java/01-basics/arrays/README.ru.md:733](../db/Dev/Java/01-basics/arrays/README.ru.md#L733): … или увеличить кучу. В коде первый вариант означает, например, записывать большую выгрузку частями, а не собирать её в одном гигантском `byte[]`. Выбор и настройка сборщика — в уроке **Сборка мусора**.
+- [db/Dev/Java/03-core-apis/collections/README.md:772](../db/Dev/Java/03-core-apis/collections/README.md#L772): `jcmd <pid> GC.class_histogram` provides statistics about heap usage per class, and the Arrays lesson shows how to read boxed collections in it. **Garbage collection** covers what garbage costs.
+- [db/Dev/Java/03-core-apis/collections/README.ru.md:695](../db/Dev/Java/03-core-apis/collections/README.ru.md#L695): `jcmd <pid> GC.class_histogram` выдаёт статистику использования кучи по классам, а урок Массивы показывает, как читать в ней коллекции упакованных значений. Во что обходится мусор, разбирает урок **Сборка мусора**.
 
 ### `Dev/Java/09-jvm/jit-optimizations`: JIT optimizations: inlining, escape analysis and intrinsics (`java.jvm.jit-optimizations`)
 
@@ -133,6 +197,8 @@ Each link is a promise: the target page must exist and cover what the linking se
 - [db/Dev/Java/02-oop/classes-and-objects/README.ru.md:659](../db/Dev/Java/02-oop/classes-and-objects/README.ru.md#L659): … Суть: выделение, которое вы видите в исходном коде, может не происходить во время выполнения, поэтому измеряйте, а не угадывайте, например этим API или профилировщиком (этап 09, **JIT-оптимизации** и Профилирование).
 - [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md:900](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md#L900): Measure before redesigning: `-XX:+PrintInlining` shows the decisions, and a benchmark shows whether they matter (**JIT optimizations**, Benchmarking).
 - [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md:796](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md#L796): Измеряйте, прежде чем перепроектировать: `-XX:+PrintInlining` показывает решения, а бенчмарк — важны ли они (**JIT-оптимизации**, Бенчмаркинг).
+- [db/Dev/Java/02-oop/interfaces-and-abstract-classes/README.md:885](../db/Dev/Java/02-oop/interfaces-and-abstract-classes/README.md#L885): what matters for speed is how many receiver classes a hot call site sees, as the megamorphic example in Inheritance and polymorphism shows. To dig into inlining decisions, see **JIT optimizations**.
+- [db/Dev/Java/02-oop/interfaces-and-abstract-classes/README.ru.md:793](../db/Dev/Java/02-oop/interfaces-and-abstract-classes/README.ru.md#L793): Чтобы разобраться в решениях о встраивании, см. **JIT-оптимизации**.
 
 ### `Dev/Java/09-jvm/profiling`: Profiling: JFR, thread dumps and heap dumps (`java.jvm.profiling`)
 
@@ -140,11 +206,46 @@ Each link is a promise: the target page must exist and cover what the linking se
 - [db/Dev/Java/01-basics/arrays/README.ru.md:653](../db/Dev/Java/01-basics/arrays/README.ru.md#L653): … оценивает её влияние как высокое, в зависимости от размера и содержимого кучи. Серия гистограмм, снятых с интервалом в несколько минут, может показать тенденцию. Дампы кучи и профилирование — в уроке **Профилирование**.
 - [db/Dev/Java/02-oop/classes-and-objects/README.md:767](../db/Dev/Java/02-oop/classes-and-objects/README.md#L767): … as constants. The point: an allocation you see in the source code may not happen at run time, so measure it instead of guessing, for example with this API or a profiler (stage 09, JIT optimizations and **Profiling**).
 - [db/Dev/Java/02-oop/classes-and-objects/README.ru.md:659](../db/Dev/Java/02-oop/classes-and-objects/README.ru.md#L659): … Суть: выделение, которое вы видите в исходном коде, может не происходить во время выполнения, поэтому измеряйте, а не угадывайте, например этим API или профилировщиком (этап 09, JIT-оптимизации и **Профилирование**).
+- [db/Dev/Java/03-core-apis/collections-internals/README.md:750](../db/Dev/Java/03-core-apis/collections-internals/README.md#L750): a heap dump does. **Profiling** covers both tools.
+- [db/Dev/Java/03-core-apis/collections-internals/README.ru.md:669](../db/Dev/Java/03-core-apis/collections-internals/README.ru.md#L669): это показывает дамп кучи. Оба инструмента разобраны в уроке **Профилирование**.
 
 ### `Dev/Java/09-jvm/benchmarking`: Microbenchmarks with JMH (`java.jvm.benchmarking`)
 
 - [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md:900](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.md#L900): Measure before redesigning: `-XX:+PrintInlining` shows the decisions, and a benchmark shows whether they matter (JIT optimizations, **Benchmarking**).
 - [db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md:796](../db/Dev/Java/02-oop/inheritance-and-polymorphism/README.ru.md#L796): Измеряйте, прежде чем перепроектировать: `-XX:+PrintInlining` показывает решения, а бенчмарк — важны ли они (JIT-оптимизации, **Бенчмаркинг**).
+- [db/Dev/Java/03-core-apis/exceptions/README.md:1048](../db/Dev/Java/03-core-apis/exceptions/README.md#L1048): To know whether the stack walk matters for a given service, measure it (**Benchmarking**) rather than assume.
+- [db/Dev/Java/03-core-apis/exceptions/README.ru.md:935](../db/Dev/Java/03-core-apis/exceptions/README.ru.md#L935): Чтобы узнать, важен ли обход стека для конкретного сервиса, измеряйте (**Бенчмаркинг**), а не предполагайте.
+- [db/Dev/Java/03-core-apis/lambdas-and-streams/README.md:1126](../db/Dev/Java/03-core-apis/lambdas-and-streams/README.md#L1126): For anything beyond that, measure your own pipeline with a harness such as JMH; **Microbenchmarks with JMH** explains why timing a loop with `System.nanoTime` misleads.
+- [db/Dev/Java/03-core-apis/lambdas-and-streams/README.ru.md:1049](../db/Dev/Java/03-core-apis/lambdas-and-streams/README.ru.md#L1049): почему замер цикла через `System.nanoTime` вводит в заблуждение, объясняет урок **Микробенчмарки с JMH**.
+
+### `Dev/Java/10-distributed/resilience`: Timeouts, retries and circuit breakers (`java.distributed.resilience`)
+
+- [db/Dev/Java/03-core-apis/collections/README.md:1024](../db/Dev/Java/03-core-apis/collections/README.md#L1024): … and `DelayQueue` is a blocking queue in which an element generally becomes eligible for removal when its delay has expired. Retry policy itself (backoff, limits) is in **Timeouts, retries and circuit breakers**.
+- [db/Dev/Java/03-core-apis/collections/README.ru.md:947](../db/Dev/Java/03-core-apis/collections/README.ru.md#L947): … очередь, в которой элемент, как правило, становится доступен для извлечения, когда истекает его задержка. Сама политика повторов (backoff, лимиты) разбирается в уроке **Тайм-ауты, повторные попытки и circuit breaker**.
+- [db/Dev/Java/03-core-apis/exceptions/README.md:948](../db/Dev/Java/03-core-apis/exceptions/README.md#L948): … exist for this: if a connection error occurs, a request with the same key can be repeated without performing the operation twice. Retry policies are the topic of **Resilience**, and idempotency keys of Idempotent APIs.
+- [db/Dev/Java/03-core-apis/exceptions/README.ru.md:835](../db/Dev/Java/03-core-apis/exceptions/README.ru.md#L835): … Stripe: если произошла ошибка соединения, запрос с тем же ключом можно повторить, не выполнив операцию дважды. Политики повторов — тема урока **Отказоустойчивость**, ключи идемпотентности — урока Идемпотентные API.
+
+### `Dev/Java/11-fintech/idempotent-apis`: Idempotent APIs and idempotency keys (`java.fintech.idempotent-apis`)
+
+- [db/Dev/Java/03-core-apis/collections/README.md:940](../db/Dev/Java/03-core-apis/collections/README.md#L940): durable deduplication of payments belongs in storage, as **Idempotent APIs and idempotency keys** explains.
+- [db/Dev/Java/03-core-apis/collections/README.ru.md:863](../db/Dev/Java/03-core-apis/collections/README.ru.md#L863): надёжная дедупликация платежей — задача хранилища, как объясняет урок **Идемпотентные API и ключи идемпотентности**.
+- [db/Dev/Java/03-core-apis/exceptions/README.md:948](../db/Dev/Java/03-core-apis/exceptions/README.md#L948): … exist for this: if a connection error occurs, a request with the same key can be repeated without performing the operation twice. Retry policies are the topic of Resilience, and idempotency keys of **Idempotent APIs**.
+- [db/Dev/Java/03-core-apis/exceptions/README.ru.md:835](../db/Dev/Java/03-core-apis/exceptions/README.ru.md#L835): … Stripe: если произошла ошибка соединения, запрос с тем же ключом можно повторить, не выполнив операцию дважды. Политики повторов — тема урока Отказоустойчивость, ключи идемпотентности — урока **Идемпотентные API**.
+
+### `Dev/Java/11-fintech/security-and-compliance`: Security and compliance: PCI DSS, SCA and audit (`java.fintech.security-and-compliance`)
+
+- [db/Dev/Java/02-oop/records-enums-sealed/README.md:1163](../db/Dev/Java/02-oop/records-enums-sealed/README.md#L1163): … in general: Oracle's Secure Coding Guidelines say that "deserialization of untrusted data is inherently dangerous and should be avoided". Where that matters in a payment system is part of **Security and compliance**.
+- [db/Dev/Java/02-oop/records-enums-sealed/README.ru.md:1073](../db/Dev/Java/02-oop/records-enums-sealed/README.ru.md#L1073): … Coding Guidelines от Oracle говорят, что «десериализация недоверенных данных опасна по своей сути, и её следует избегать». Где это важно в платёжной системе, разбирает урок **Безопасность и соответствие требованиям**.
+
+### `Dev/Java/13-design/domain-driven-design`: Domain-driven design (`java.design.domain-driven-design`)
+
+- [db/Dev/Java/02-oop/solid/README.md:791](../db/Dev/Java/02-oop/solid/README.md#L791): Code review covers the review process itself, and **Domain-driven design** covers how to draw the boundaries that DIP protects.
+- [db/Dev/Java/02-oop/solid/README.ru.md:631](../db/Dev/Java/02-oop/solid/README.ru.md#L631): Ревью кода разбирает сам процесс ревью, а **Предметно-ориентированное проектирование (DDD)** — то, как проводить границы, которые защищает DIP.
+
+### `Dev/Java/14-senior/code-review`: Code review (`java.senior.code-review`)
+
+- [db/Dev/Java/02-oop/solid/README.md:791](../db/Dev/Java/02-oop/solid/README.md#L791): Questions of this kind are in the question bank; **Code review** covers the review process itself, and Domain-driven design …
+- [db/Dev/Java/02-oop/solid/README.ru.md:631](../db/Dev/Java/02-oop/solid/README.ru.md#L631): Вопросы такого рода есть в банке вопросов; **Ревью кода** разбирает сам процесс ревью, а Предметно-ориентированное …
 
 ## Translations to write
 

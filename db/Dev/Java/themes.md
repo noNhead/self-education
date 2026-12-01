@@ -70,6 +70,69 @@ themes:
   reference-casts: { en: "Reference casts and instanceof", ru: "Приведение ссылочных типов и instanceof" }
   composition: { en: "Composition and the fragile base class", ru: "Композиция и проблема хрупкого базового класса" }
   liskov-substitution: { en: "Liskov substitution", ru: "Принцип подстановки Лисков" }
+  equals-contract: { en: "The equals contract", ru: "Контракт equals" }
+  hashcode-contract: { en: "The hashCode contract", ru: "Контракт hashCode" }
+  hash-tables: { en: "Lookups in HashMap and HashSet", ru: "Поиск в HashMap и HashSet" }
+  mutable-keys: { en: "Mutable keys", ru: "Изменяемые ключи" }
+  equals-compareto: { en: "Ordering consistent with equals", ru: "Порядок, согласованный с equals" }
+  object-identity: { en: "Object identity", ru: "Идентичность объектов" }
+  entity-equality: { en: "Equality of JPA entities", ru: "Равенство JPA-сущностей" }
+  tostring-logging: { en: "toString and logging", ru: "toString и логирование" }
+  interfaces: { en: "Interfaces", ru: "Интерфейсы" }
+  abstract-classes: { en: "Abstract classes", ru: "Абстрактные классы" }
+  default-methods: { en: "Default and static interface methods", ru: "Методы по умолчанию и статические методы интерфейсов" }
+  functional-interfaces: { en: "Functional interfaces", ru: "Функциональные интерфейсы" }
+  immutable-classes: { en: "Immutable classes", ru: "Неизменяемые классы" }
+  unmodifiable-collections: { en: "Unmodifiable collections and views", ru: "Немодифицируемые коллекции и представления" }
+  final-field-semantics: { en: "final field semantics", ru: "Семантика final-полей" }
+  value-objects: { en: "Value objects", ru: "Объекты-значения" }
+  records: { en: "Records", ru: "Records (record-классы)" }
+  enums: { en: "Enums", ru: "Перечисления (enum)" }
+  sealed-types: { en: "Sealed classes and interfaces", ru: "Sealed-классы и интерфейсы" }
+  enum-persistence: { en: "Storing and parsing enums", ru: "Хранение и разбор значений enum" }
+  serialization: { en: "Java serialization", ru: "Сериализация Java" }
+  single-responsibility: { en: "Single responsibility principle", ru: "Принцип единственной ответственности" }
+  open-closed: { en: "Open-closed principle", ru: "Принцип открытости/закрытости" }
+  interface-segregation: { en: "Interface segregation principle", ru: "Принцип разделения интерфейсов" }
+  dependency-inversion: { en: "Dependency inversion principle", ru: "Принцип инверсии зависимостей" }
+  dependency-injection: { en: "Dependency injection and IoC containers", ru: "Внедрение зависимостей и IoC-контейнеры" }
+  design-trade-offs: { en: "Design trade-offs and over-engineering", ru: "Компромиссы проектирования и избыточные абстракции" }
+  checked-exceptions: { en: "Checked and unchecked exceptions", ru: "Проверяемые и непроверяемые исключения" }
+  exception-handling: { en: "try, catch and finally", ru: "try, catch и finally" }
+  try-with-resources: { en: "try-with-resources", ru: "try-with-resources" }
+  stack-traces: { en: "Reading stack traces", ru: "Чтение трассировок стека" }
+  exception-chaining: { en: "Exception chaining and translation", ru: "Цепочки исключений и их трансляция" }
+  error-handling-design: { en: "Error handling design", ru: "Проектирование обработки ошибок" }
+  retries-and-idempotency: { en: "Retries and idempotency", ru: "Повторные попытки и идемпотентность" }
+  thread-interruption: { en: "Thread interruption", ru: "Прерывание потоков" }
+  collection-choice: { en: "Choosing a collection", ru: "Выбор коллекции" }
+  fail-fast-iterators: { en: "Fail-fast iterators and safe removal", ru: "Fail-fast-итераторы и безопасное удаление" }
+  map-api: { en: "The Map API", ru: "API интерфейса Map" }
+  comparators: { en: "Comparator and sorting", ru: "Comparator и сортировка" }
+  iteration-order: { en: "Iteration order of collections", ru: "Порядок обхода коллекций" }
+  queues-and-deques: { en: "Queues, deques and priority queues", ru: "Очереди, деки и очереди с приоритетом" }
+  collection-thread-safety: { en: "Collections and thread safety", ru: "Коллекции и потокобезопасность" }
+  generic-types: { en: "Generic classes and methods", ru: "Обобщённые классы и методы" }
+  wildcards: { en: "Wildcards and variance", ru: "Подстановочные типы (wildcards) и вариантность" }
+  type-erasure: { en: "Type erasure", ru: "Стирание типов" }
+  raw-types: { en: "Raw types and unchecked warnings", ru: "Сырые типы и непроверяемые предупреждения" }
+  heap-pollution: { en: "Heap pollution and @SafeVarargs", ru: "Загрязнение кучи и @SafeVarargs" }
+  bridge-methods: { en: "Bridge methods", ru: "Методы-мосты" }
+  type-tokens: { en: "Type tokens", ru: "Токены типов" }
+  arraylist-growth: { en: "How ArrayList grows", ru: "Как растёт ArrayList" }
+  hashmap-resize: { en: "HashMap resizing", ru: "Увеличение таблицы HashMap" }
+  hash-collisions: { en: "Hash collisions and tree bins", ru: "Коллизии хешей и корзины-деревья" }
+  treemap-internals: { en: "TreeMap and red-black trees", ru: "TreeMap и красно-чёрные деревья" }
+  spec-vs-implementation: { en: "Specification vs implementation details", ru: "Спецификация и детали реализации" }
+  lambdas: { en: "Lambda expressions", ru: "Лямбда-выражения" }
+  method-references: { en: "Method references", ru: "Ссылки на методы" }
+  stream-pipelines: { en: "Stream pipelines and laziness", ru: "Конвейеры стримов и ленивость" }
+  collectors: { en: "Collectors", ru: "Коллекторы" }
+  stream-reduction: { en: "Reduction: reduce and collect", ru: "Редукция: reduce и collect" }
+  stream-side-effects: { en: "Side effects and non-interference in streams", ru: "Побочные эффекты и невмешательство в стримах" }
+  optional: { en: "Optional", ru: "Optional" }
+  parallel-streams: { en: "Parallel streams", ru: "Параллельные стримы" }
+  lambda-implementation: { en: "How lambdas are implemented (invokedynamic)", ru: "Как реализованы лямбды (invokedynamic)" }
 ---
 
 # Themes: Java Developer
