@@ -4,12 +4,12 @@
 import 'katex/dist/katex.min.css';
 import '../../../styles/prose.css';
 import { render } from 'astro:content';
-import { LOCALES, REPO_BRANCH, REPO_URL } from '../../../config';
+import { LOCALES } from '../../../config';
 import { t, type UiKey } from '../../../i18n/ui';
 import Base from '../../../layouts/Base.astro';
 import { getLessons, getQuestions, getRoadmap, getTracks, pick, type Lesson } from '../../../lib/content';
 import { jsonForScript } from '../../../lib/json';
-import { learnTrackUrl, lessonUrl, questionsUrl, roadmapUrl } from '../../../lib/urls';
+import { learnTrackUrl, lessonUrl, newIssueUrl, questionsUrl, repoFileUrl, roadmapUrl } from '../../../lib/urls';
 
 export async function getStaticPaths() {
   const tracks = await getTracks();
@@ -60,7 +60,14 @@ const updated = lesson?.data.updated
   ? new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${lesson.data.updated}T00:00:00Z`))
   : undefined;
 const statusKey: Record<string, UiKey> = { draft: 'learn.draft', 'in-review': 'learn.inReview', outdated: 'learn.outdated', verified: 'learn.verified' };
-const sourceHref = lesson && REPO_URL ? `${REPO_URL.replace(/\/$/, '')}/blob/${REPO_BRANCH}/${lesson.data.repoPath}` : undefined;
+const sourceHref = lesson ? repoFileUrl(lesson.data.repoPath) : undefined;
+// The issue says which page and file the reader means; the page address needs SITE_URL.
+const reportHref = lesson
+  ? newIssueUrl({
+      title: t(lang, 'learn.reportTitle', { title: lesson.data.title }),
+      body: t(lang, 'learn.reportBody', { page: Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.pathname, file: lesson.data.repoPath }),
+    })
+  : undefined;
 const pageTitle = lesson ? lesson.data.title : `${trackTitle}: ${t(lang, 'nav.learn')}`;
 const practiceHref = lesson ? `${questionsUrl(lang, trackKey)}?topic=${encodeURIComponent(lesson.data.topicId)}` : '';
 ---
@@ -129,6 +136,12 @@ const practiceHref = lesson ? `${questionsUrl(lang, trackKey)}?topic=${encodeURI
             )}
             <span aria-hidden="true">·</span>
             {sourceHref ? <a class="source" href={sourceHref}>{lesson.data.repoPath}</a> : <span class="source">{lesson.data.repoPath}</span>}
+            {reportHref && (
+              <>
+                <span aria-hidden="true">·</span>
+                <a href={reportHref}>{t(lang, 'learn.report')}</a>
+              </>
+            )}
             <div class="tags">
               <span class:list={['chip', lesson.data.status === 'verified' ? 'chip-known' : 'chip-review']}>{t(lang, statusKey[lesson.data.status] ?? 'learn.draft')}</span>
               {lesson.data.tags.map((tag) => <span class="chip">{tag}</span>)}

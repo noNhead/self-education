@@ -1,4 +1,7 @@
 // Every internal link goes through these helpers so the site works under a base path (GitHub Pages).
+import { REPO_BRANCH, REPO_URL } from '../config';
+
+const REPO = REPO_URL.replace(/\/$/, '');
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 
 export const href = (...parts: (string | undefined)[]) => {
@@ -12,6 +15,16 @@ export const learnTrackUrl = (lang: string, track: string) => href(lang, 'learn'
 export const lessonUrl = (lang: string, topicId: string) => href(lang, 'learn', ...topicId.split('.'));
 export const questionsUrl = (lang: string, track: string) => href(lang, 'questions', track);
 export const searchIndexUrl = (lang: string) => `${BASE}${lang}/search.json`;
+
+/** A file of the repository on GitHub, or undefined when REPO_URL is not set. */
+export const repoFileUrl = (file: string) => (REPO ? `${REPO}/blob/${REPO_BRANCH}/${file}` : undefined);
+
+/** A new issue in the repository with the title and body filled in, or undefined when REPO_URL is not set. */
+export const newIssueUrl = (fields: { title?: string; body?: string } = {}) => {
+  if (!REPO) return undefined;
+  const query = new URLSearchParams(Object.entries(fields).filter(([, value]) => value) as [string, string][]).toString();
+  return `${REPO}/issues/new${query ? `?${query}` : ''}`;
+};
 
 /** Element id of a question on its track's questions page. */
 export const questionDomId = (topicId: string, localId: string) => `q-${topicId.replace(/\./g, '-')}-${localId}`;
